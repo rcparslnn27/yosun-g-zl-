@@ -152,28 +152,28 @@
     }catch(e){err("lobbyError",e.message);}
   }
   async function submitAnswer(index){
-    if(busy)return; busy=true;
+    if(busy)return;
+    if(!Number.isInteger(index)||index<0||index>3)return;
+    busy=true;
+    const buttons=[...$("choices").querySelectorAll("button")];
+    buttons.forEach(b=>b.disabled=true);
     try{
-      const s={...room.state,answers:[...room.state.answers],guesses:[...room.state.guesses],scores:[...room.state.scores]};
-      if(s.phase==="owner"){
-        if(playerId!==s.players[s.turn].id||s.answers[s.turn]!==null)return;
-        s.answers[s.turn]=index; s.phase="guess";
-      }else{
-        const guesser=1-s.turn;
-        if(playerId!==s.players[guesser].id||s.guesses[guesser]!==null)return;
-        s.guesses[guesser]=index;
-        if(index===s.answers[s.turn]) s.scores[guesser]+=1;
-        // Her sorudan sonra sıradaki oyuncuya geç ve yeni soruyu aç.
-        s.index+=1;
-        s.turn=1-s.turn;
-        s.phase="owner";
-        s.answers=[null,null];
-        s.guesses=[null,null];
-        if(s.index>=questions.length)s.status="finished";
-      }
-      await saveState(s);
-    }catch(e){err("gameError",e.message||"Cevap kaydedilemedi.");}
-    finally{busy=false;}
+      // Hamleler tek bir veritabanı işlemi içinde sırayla doğrulanıp uygulanır.
+      const {data,error}=await client.rpc("submit_game_action",{
+        p_room_code:room.room_code,
+        p_player_id:playerId,
+        p_choice:index
+      });
+      if(error) throw error;
+      if(data && data.error) throw new Error(data.error);
+      await refresh();
+    }catch(e){
+      err("gameError",e.message||"Cevap kaydedilemedi. Lütfen tekrar deneyin.");
+      await refresh().catch(()=>{});
+    }finally{
+      busy=false;
+      if(room?.state?.status==="playing")renderGame();
+    }
   }
   $("createBtn").addEventListener("click",createRoom);
   $("joinBtn").addEventListener("click",joinRoom);
