@@ -27,7 +27,7 @@
     if(!client) client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
     return client;
   }
-  const code = () => Math.random().toString(36).slice(2,8).toUpperCase();
+  const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
   const cleanName = n => n.trim().slice(0,18);
   function renderLobby(){
     $("roomCodeDisplay").textContent=room.room_code;
@@ -40,6 +40,7 @@
   function renderGame(){
     state=room.state;
     const p=state.players, turn=state.turn, q=questions[state.index];
+    if(!q || !Array.isArray(p) || p.length!==2){ err("gameError","Oyun verisi geçersiz. Yeni bir oda oluşturup tekrar deneyin."); return; }
     $("scoreName1").textContent=p[0].name; $("scoreName2").textContent=p[1].name;
     $("score1").textContent=state.scores[0]; $("score2").textContent=state.scores[1];
     $("roundNo").textContent=state.index+1; $("roundTotal").textContent=questions.length;
@@ -69,19 +70,30 @@
   }
   async function refresh(){
     const {data,error}=await client.from("game_rooms").select("*").eq("room_code",room.room_code).single();
-    if(error) throw error; room=data;
+    if(error) throw error;
+    if(!data || !data.state) throw new Error("Oda verisi alınamadı.");
+    room=data;
     if(room.state.status==="waiting"){show("lobby");renderLobby();}
     else if(room.state.status==="playing"){show("game");renderGame();}
     else if(room.state.status==="finished"){show("result");renderResult();}
+    else throw new Error("Bilinmeyen oyun durumu.");
   }
   function subscribe(){
     if(channel) client.removeChannel(channel);
-    channel=client.channel("room-"+room.room_code).on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"room_code=eq."+room.room_code},payload=>{
-      room=payload.new;
-      if(room.state.status==="waiting"){show("lobby");renderLobby();}
-      else if(room.state.status==="playing"){show("game");renderGame();}
-      else {show("result");renderResult();}
-    }).subscribe();
+    channel=client.channel("room-"+room.room_code)
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"room_code=eq."+room.room_code},payload=>{
+        if(!payload.new || !payload.new.state) return;
+        room=payload.new;
+        if(room.state.status==="waiting"){show("lobby");renderLobby();}
+        else if(room.state.status==="playing"){show("game");renderGame();}
+        else if(room.state.status==="finished"){show("result");renderResult();}
+      })
+      .subscribe(status=>{
+        if(status==="CHANNEL_ERROR" || status==="TIMED_OUT") {
+          const target=$("game").classList.contains("hidden") ? "lobbyError" : "gameError";
+          err(target,"Canlı bağlantı kesildi. İnternetini kontrol edip sayfayı yenile.");
+        }
+      });
   }
   async function saveState(next){
     const {data,error}=await client.from("game_rooms").update({state:next}).eq("room_code",room.room_code).select().single();
