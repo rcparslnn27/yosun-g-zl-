@@ -44,8 +44,10 @@
     $("scoreName1").textContent=p[0].name; $("scoreName2").textContent=p[1].name;
     $("score1").textContent=state.scores[0]; $("score2").textContent=state.scores[1];
     $("roundNo").textContent=state.index+1; $("roundTotal").textContent=questions.length;
-    const hostTurn=turn===0, isOwner=state.phase==="owner" ? playerId===p[turn].id : playerId===p[1-turn].id;
-    $("roundTitle").textContent=state.phase==="owner" ? (hostTurn?"Sıra sende!":"Partnerinin cevabı bekleniyor…") : (hostTurn?"Tahmin sırası!":"Tahmin bekleniyor…");
+    const isOwner=state.phase==="owner" ? playerId===p[turn].id : playerId===p[1-turn].id;
+    $("roundTitle").textContent=state.phase==="owner"
+      ? (isOwner?"Sıra sende!":"Sevgilinin cevabı bekleniyor…")
+      : (isOwner?"Tahmin sırası sende!":"Sevgilinin tahmini bekleniyor…");
     $("turnLabel").textContent=state.phase==="owner" ? p[turn].name.toLocaleUpperCase("tr")+" CEVAPLIYOR" : p[turn].name.toLocaleUpperCase("tr")+" İÇİN TAHMİN";
     $("questionText").textContent=q.q;
     $("questionHelp").textContent=state.phase==="owner"?"Önce kendin için doğru cevabı seç.":"Sence partnerinin cevabı hangisi?";
