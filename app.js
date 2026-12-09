@@ -130,11 +130,13 @@
         if(playerId!==s.players[guesser].id||s.guesses[guesser]!==null)return;
         s.guesses[guesser]=index;
         if(index===s.answers[s.turn]) s.scores[guesser]+=1;
-        if(s.turn===0){s.turn=1;s.phase="owner";s.answers=[null,null];s.guesses=[null,null];}
-        else{
-          s.index+=1;s.turn=0;s.phase="owner";s.answers=[null,null];s.guesses=[null,null];
-          if(s.index>=questions.length)s.status="finished";
-        }
+        // Her sorudan sonra sıradaki oyuncuya geç ve yeni soruyu aç.
+        s.index+=1;
+        s.turn=1-s.turn;
+        s.phase="owner";
+        s.answers=[null,null];
+        s.guesses=[null,null];
+        if(s.index>=questions.length)s.status="finished";
       }
       await saveState(s);
     }catch(e){err("gameError",e.message||"Cevap kaydedilemedi.");}
