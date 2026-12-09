@@ -70,25 +70,30 @@
     $("resultMessage").textContent=questions.length+" soruda "+(s[0]+s[1])+" puan topladınız. En güzeli, birbirinizi tanımaya devam etmeniz.";
     $("surpriseText").textContent=surprises[Math.floor(Math.random()*surprises.length)];
   }
-  async function refresh(){
-    const {data,error}=await client.from("game_rooms").select("*").eq("room_code",room.room_code).single();
-    if(error) throw error;
-    if(!data || !data.state) throw new Error("Oda verisi alınamadı.");
+  function applyRoom(data){
+    if(!data || !data.state) return;
+    const incoming=Number(data.state.revision||0);
+    const current=Number(room?.state?.revision||0);
+    // Gecikmiş Realtime olaylarının daha yeni oyun durumunu geri almasını engelle.
+    if(room && incoming<current) return;
     room=data;
     if(room.state.status==="waiting"){show("lobby");renderLobby();}
     else if(room.state.status==="playing"){show("game");renderGame();}
     else if(room.state.status==="finished"){show("result");renderResult();}
     else throw new Error("Bilinmeyen oyun durumu.");
   }
+  async function refresh(){
+    const {data,error}=await client.from("game_rooms").select("*").eq("room_code",room.room_code).single();
+    if(error) throw error;
+    if(!data || !data.state) throw new Error("Oda verisi alınamadı.");
+    applyRoom(data);
+  }
   function subscribe(){
     if(channel) client.removeChannel(channel);
     channel=client.channel("room-"+room.room_code)
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"room_code=eq."+room.room_code},payload=>{
         if(!payload.new || !payload.new.state) return;
-        room=payload.new;
-        if(room.state.status==="waiting"){show("lobby");renderLobby();}
-        else if(room.state.status==="playing"){show("game");renderGame();}
-        else if(room.state.status==="finished"){show("result");renderResult();}
+        applyRoom(payload.new);
       })
       .subscribe(status=>{
         if(status==="CHANNEL_ERROR" || status==="TIMED_OUT") {
@@ -98,8 +103,22 @@
       });
   }
   async function saveState(next){
-    const {data,error}=await client.from("game_rooms").update({state:next}).eq("room_code",room.room_code).select().single();
-    if(error) throw error; room=data;
+    const expected=Number(room.state.revision||0);
+    next.revision=expected+1;
+    // Sadece beklenen eski sürüm hâlâ veritabanındaysa yaz: çift tıklama /
+    // gecikmiş cihaz güncellemesi diğer oyuncunun ilerlemesini ezemez.
+    const {data,error}=await client.from("game_rooms")
+      .update({state:next})
+      .eq("room_code",room.room_code)
+      .filter("state->>revision","eq",String(expected))
+      .select()
+      .maybeSingle();
+    if(error) throw error;
+    if(!data){
+      await refresh();
+      return;
+    }
+    applyRoom(data);
     await refresh();
   }
   async function createRoom(){
@@ -107,7 +126,7 @@
       err("setupError","");
       const name=cleanName($("playerName").value); if(!name) throw new Error("Lütfen adını yaz.");
       initClient(); playerId=crypto.randomUUID(); const roomCode=code();
-      const initial={host:playerId,players:[{id:playerId,name}],status:"waiting",index:0,turn:0,phase:"owner",answers:[null,null],guesses:[null,null],scores:[0,0]};
+      const initial={revision:0,host:playerId,players:[{id:playerId,name}],status:"waiting",index:0,turn:0,phase:"owner",answers:[null,null],guesses:[null,null],scores:[0,0]};
       const {data,error}=await client.from("game_rooms").insert({room_code:roomCode,state:initial}).select().single();
       if(error) throw error; room=data; subscribe(); show("lobby"); renderLobby();
     }catch(e){err("setupError",e.message||"Oda oluşturulamadı.");}
