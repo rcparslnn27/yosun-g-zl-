@@ -1,4 +1,4 @@
 // Supabase projenizin bilgilerini buraya ekleyin.
 // Supabase Dashboard > Project Settings > API bölümünden bulun.
-window.SUPABASE_URL = "SUPABASE_PROJECT_URL";
-window.SUPABASE_ANON_KEY = "SUPABASE_ANON_PUBLIC_KEY";
+window.SUPABASE_URL = "https://bocmfbumriccwtccpheh.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_38RUNeJqTknH9NB_-soGAg_rJrK7eL1";
