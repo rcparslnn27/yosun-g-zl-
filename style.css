@@ -90,3 +90,93 @@ body{
 .floating-hearts span.initial-heart:nth-child(3){left:69%;animation-delay:-5s}
 .floating-hearts span.initial-heart:nth-child(6){left:15%;animation-delay:-13s}
 @media(prefers-reduced-motion:reduce){.snowflakes span,.floating-hearts span{animation:none!important}}
+
+
+/* Son kış düzenlemesi: kalpler aşağı süzülür, harfler kalbin içinde kalır */
+.floating-hearts span{
+  top:-65px!important;
+  bottom:auto!important;
+  color:#ed9acb88!important;
+  animation:heartFall 15s linear infinite!important;
+}
+.floating-hearts span:nth-child(1){left:7%;animation-delay:-3s!important}
+.floating-hearts span:nth-child(2){left:26%;animation-delay:-10s!important}
+.floating-hearts span:nth-child(3){left:69%;animation-delay:-6s!important}
+.floating-hearts span:nth-child(4){left:88%;animation-delay:-12s!important}
+.floating-hearts span:nth-child(5){left:47%;animation-delay:-8s!important}
+.floating-hearts span:nth-child(6){left:15%;animation-delay:-14s!important}
+.floating-hearts span:nth-child(7){left:79%;animation-delay:-4s!important}
+@keyframes heartFall{
+  0%{transform:translate3d(0,-8vh,0) rotate(-12deg);opacity:0}
+  12%{opacity:.48}
+  82%{opacity:.38}
+  100%{transform:translate3d(34px,112vh,0) rotate(24deg);opacity:0}
+}
+.initial-heart{
+  width:42px!important;height:40px!important;
+  font-size:0!important;overflow:visible;
+}
+.initial-heart::before{
+  content:"♥";position:absolute;left:0;top:0;
+  width:42px;height:40px;font-size:40px!important;
+  line-height:40px!important;text-align:center;
+  color:#ef91bf!important;opacity:.58;
+}
+.initial-heart i,.initial-heart b{
+  top:13px!important;
+  width:10px;height:12px;
+  font-size:9px!important;line-height:12px!important;
+  text-align:center;white-space:nowrap;
+}
+.initial-heart i{left:10px!important}
+.initial-heart b{right:10px!important}
+
+/* Kar taneleri yoğun biçimde aşağı iner; görsel kar birikintileri buton kenarlarında kalır */
+.snowflakes{z-index:8!important}
+.snowflakes span{
+  color:#d9edff!important;
+  -webkit-text-stroke:.55px #fff;
+  text-shadow:0 0 4px #fff,0 0 10px #a8d2ff,0 0 18px #b9dcff!important;
+}
+button{
+  position:relative;
+  isolation:isolate;
+}
+button::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  left:5px;right:5px;top:-4px;height:8px;
+  border-radius:50% 50% 35% 35%;
+  background:linear-gradient(180deg,#fff 0%,#f4faff 62%,#dceeff 100%);
+  box-shadow:0 2px 4px #b8d7ef66;
+  opacity:.96;
+}
+button::before{
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  left:13px;right:18px;top:-6px;height:5px;
+  border-radius:50%;
+  background:#fff;
+  filter:blur(.3px);
+  opacity:.95;
+}
+/* Kartların üst kenarında da hafif kar örtüsü */
+.panel{
+  position:relative;
+}
+.panel::before{
+  content:"";
+  position:absolute;
+  top:-2px;left:22px;right:22px;height:5px;
+  border-radius:50%;
+  background:linear-gradient(90deg,#ffffff00,#fff 18%,#f5fbff 82%,#ffffff00);
+  box-shadow:0 2px 5px #c7e4f555;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .floating-hearts span,.snowflakes span{animation:none!important}
+}
