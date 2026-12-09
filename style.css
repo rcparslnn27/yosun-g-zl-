@@ -45,3 +45,48 @@ body{
 @media(prefers-reduced-motion:reduce){
   .floating-hearts span,.snowflakes span,.top-heart,.result-heart{animation:none!important}
 }
+
+
+/* Daha belirgin, yoğun ve ön planda kar yağışı */
+.snowflakes{
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;
+  z-index:8;
+}
+.snowflakes span{
+  position:absolute;top:-35px;left:var(--x);
+  color:#b8d9ff;font-size:var(--size);font-weight:900;
+  opacity:var(--opacity);
+  -webkit-text-stroke:.35px #fff;
+  text-shadow:0 0 3px #fff,0 0 9px #9fcaff,0 0 16px #c7e2ff;
+  animation:snowfall var(--duration) linear var(--delay) infinite;
+  will-change:transform;
+}
+@keyframes snowfall{
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}
+  8%{opacity:var(--opacity)}
+  92%{opacity:var(--opacity)}
+  100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg);opacity:0}
+}
+/* Harfler ayrı ayrı pembe kalbin içinde */
+.initial-heart{
+  position:absolute!important;display:block;
+  width:40px;height:38px;bottom:-55px;
+  color:#f28fbd!important;font-size:0!important;
+  text-shadow:none!important;white-space:normal!important;
+  animation:float 16s linear infinite;
+}
+.initial-heart::before{
+  content:"♥";position:absolute;inset:0;
+  color:#ef91bf;font-size:38px;line-height:38px;
+  text-shadow:0 2px 12px #ee9dc966;
+}
+.initial-heart i,.initial-heart b{
+  position:absolute;z-index:1;top:13px;
+  color:#fff;font:900 10px 'Nunito',sans-serif;
+  font-style:normal;line-height:12px;
+}
+.initial-heart i{left:10px}
+.initial-heart b{right:9px}
+.floating-hearts span.initial-heart:nth-child(3){left:69%;animation-delay:-5s}
+.floating-hearts span.initial-heart:nth-child(6){left:15%;animation-delay:-13s}
+@media(prefers-reduced-motion:reduce){.snowflakes span,.floating-hearts span{animation:none!important}}
