@@ -1,3 +1,47 @@
 *{box-sizing:border-box} :root{--pink:#f472b6;--deep:#9333ea;--ink:#51245f;--muted:#987d9d;--line:#f4d9ef}
 body{margin:0;min-height:100vh;font-family:'Nunito',sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 15%,#ffe4f1 0,transparent 30%),radial-gradient(circle at 90% 85%,#e9d5ff 0,transparent 35%),linear-gradient(135deg,#fff7fb,#f7efff);padding:28px 14px 36px;overflow-x:hidden}
 .app{width:min(100%,520px);margin:0 auto;position:relative;z-index:1}.top{display:flex;align-items:center;gap:14px;margin:8px 4px 22px}.brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#f9a8d4,#c084fc);color:white;font-size:25px;box-shadow:0 8px 20px #d8a1d566}.eyebrow,.section-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#c05b9e;margin:0 0 4px}.top h1{font-size:clamp(25px,7vw,34px);line-height:.98;margin:0;font-weight:900;letter-spacing:-1px}.top h1 em{font-style:normal;color:#b044b9}.top-heart{margin-left:auto;font-size:30px;animation:pulse 1.8s infinite}.panel{background:#ffffffdf;border:1px solid #fff;border-radius:28px;padding:25px;box-shadow:0 18px 55px #9c58aa1a,0 3px 12px #9c58aa0d;backdrop-filter:blur(12px)}.hidden{display:none!important}.intro{text-align:center;margin:3px 0 22px}.intro-icon{font-size:38px}.intro h2,.panel h2{font-size:23px;line-height:1.15;margin:8px 0;color:#652d75;font-weight:900}.intro p,.hint{font-size:13px;line-height:1.55;color:var(--muted);margin:8px 0 0}.field{margin:15px 0}.field label{display:block;font-size:12px;font-weight:900;margin-bottom:7px}.field small{color:#b29bb6;font-weight:600}input{width:100%;height:49px;border:1.5px solid #f0d7ed;border-radius:15px;padding:0 15px;background:#fffaff;color:var(--ink);font:700 15px 'Nunito',sans-serif;outline:none}input:focus{border-color:#c084fc;box-shadow:0 0 0 4px #c084fc22}button{border:0;border-radius:15px;padding:14px 18px;font:900 14px 'Nunito',sans-serif;cursor:pointer;transition:.18s transform,.18s opacity}button:active{transform:scale(.98)}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:grid;gap:10px;margin-top:20px}.primary{width:100%;color:white;background:linear-gradient(100deg,#ec4899,#a855f7);box-shadow:0 8px 18px #c65acb38}.primary span{margin-left:8px}.secondary{width:100%;background:#f8eafa;color:#9945a5}.hint{font-size:11px}.error{color:#d04474;font-size:12px;font-weight:800;min-height:16px}.center{text-align:center}.room-code-wrap{margin:20px 0;padding:15px;border-radius:18px;background:#fcf0fa;text-align:center;position:relative}.room-code-wrap span,.surprise span{display:block;font-size:10px;font-weight:900;letter-spacing:1.7px;color:#bb70aa}.room-code-wrap strong{display:block;font-size:32px;letter-spacing:8px;color:#9639a6;margin:4px 0}.copy{padding:7px 12px;background:#fff;color:#9a4ca6;font-size:11px}.players{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0}.player-card{flex:1;text-align:center;background:#fff7fc;border:1px solid #f5e1f2;border-radius:18px;padding:14px 5px;min-width:0}.avatar{font-size:28px;margin-bottom:5px}.player-card strong{display:block;overflow-wrap:anywhere;font-size:14px}.player-card small{font-size:10px;color:#b28ab2}.versus{font-size:25px;color:#e879b8}.lobby .primary{margin-top:16px}.game-head{display:flex;justify-content:space-between;align-items:center}.game-head h2{margin:4px 0}.round-pill{border-radius:20px;background:#f9e7f7;padding:8px 13px;color:#a04ba6;font-weight:900;font-size:12px}.scoreboard{display:flex;align-items:center;justify-content:space-around;background:#fff5fb;border-radius:18px;padding:12px;margin:18px 0}.scoreboard>div:not(.score-divider){display:flex;flex-direction:column;align-items:center;gap:1px}.score-name{font-size:11px;color:#a77ba7;font-weight:800}.scoreboard strong{font-size:23px;color:#963da5}.score-divider{color:#e879b8}.question-card{background:linear-gradient(145deg,#fff6fb,#f7efff);border:1px solid #f5e1f4;border-radius:23px;padding:21px 17px;text-align:center}.question-icon{font-size:30px}.question-label{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#c06aa9;margin:8px 0}.question-card h3{font-size:22px;line-height:1.2;margin:7px 0 5px;color:#632d75}.question-help{font-size:12px;color:#a78aaa;margin:0 0 16px}.choices{display:grid;gap:9px}.choice{width:100%;background:white;border:1.5px solid #f0d8ef;color:#773d83;padding:13px;border-radius:14px}.choice:hover{border-color:#ce83cf;background:#fffaff}.notice{margin-top:13px;padding:13px;border-radius:14px;background:#f3eafa;color:#7b428a;font-size:13px;text-align:center;font-weight:800}.result-heart{text-align:center;font-size:49px;animation:pulse 1.8s infinite}.result-message{text-align:center;color:#977a9d;font-size:13px;line-height:1.5}.final-scores{display:flex;align-items:center;justify-content:space-around;background:#fff4fb;border-radius:20px;padding:18px;margin:20px 0}.final-scores div:not(.final-heart){display:flex;flex-direction:column;align-items:center;gap:3px}.final-scores strong{font-size:34px;color:#a044b2}.final-scores span{font-size:12px;font-weight:900}.final-heart{color:#e879b8;font-size:25px}.surprise{padding:16px;border-radius:18px;background:linear-gradient(120deg,#fff0f7,#f4eaff);margin:15px 0 20px}.surprise p{margin:7px 0 0;font-size:14px;font-weight:800;line-height:1.45;color:#784080;text-align:center}footer{text-align:center;color:#b594b8;font-size:11px;padding:20px}footer span{color:#ec78b8}.floating-hearts span{position:fixed;bottom:-40px;color:#ed9acb66;font-size:24px;animation:float 13s linear infinite;z-index:0}.floating-hearts span:nth-child(1){left:8%;animation-delay:0s}.floating-hearts span:nth-child(2){left:28%;animation-delay:4s;font-size:18px}.floating-hearts span:nth-child(3){left:70%;animation-delay:2s}.floating-hearts span:nth-child(4){left:88%;animation-delay:7s}.floating-hearts span:nth-child(5){left:48%;animation-delay:9s;font-size:16px}@keyframes float{to{transform:translateY(-115vh) rotate(360deg);opacity:0}}@keyframes pulse{50%{transform:scale(1.12)}}@media(min-width:600px){body{padding-top:45px}.panel{padding:30px}.actions{grid-template-columns:1fr 1fr}.actions button{height:52px}}
+
+/* Kış teması: yumuşak kar yağışı ve yarı saydam romantik kalpler */
+body{
+  background:
+    radial-gradient(circle at 12% 10%,#ffe5f2 0,transparent 32%),
+    radial-gradient(circle at 88% 78%,#e4e9ff 0,transparent 38%),
+    linear-gradient(145deg,#fff8fc 0%,#f7f5ff 52%,#fdf0f7 100%);
+}
+.floating-hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.floating-hearts span{
+  position:absolute;bottom:-55px;color:#ed8fc466;font-size:25px;
+  text-shadow:0 2px 14px #f5acd455;white-space:nowrap;
+  animation:float 16s linear infinite;
+}
+.floating-hearts span:nth-child(1){left:7%;animation-delay:-2s;font-size:29px}
+.floating-hearts span:nth-child(2){left:26%;animation-delay:-9s;font-size:17px}
+.floating-hearts span:nth-child(3){left:69%;animation-delay:-5s;font-size:23px}
+.floating-hearts span:nth-child(4){left:88%;animation-delay:-12s;font-size:18px}
+.floating-hearts span:nth-child(5){left:47%;animation-delay:-7s;font-size:13px}
+.floating-hearts span:nth-child(6){left:15%;animation-delay:-13s;font-size:12px}
+.floating-hearts span:nth-child(7){left:79%;animation-delay:-3s;font-size:14px}
+@keyframes float{
+  0%{transform:translate3d(0,0,0) rotate(-12deg);opacity:0}
+  12%{opacity:.8}
+  85%{opacity:.65}
+  100%{transform:translate3d(35px,-115vh,0) rotate(28deg);opacity:0}
+}
+.snowflakes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.snowflakes span{
+  position:absolute;top:-30px;left:var(--x);color:#fff;
+  font-size:var(--size);opacity:var(--opacity);
+  text-shadow:0 0 8px #c7d8ff,0 0 15px #fff;
+  animation:snowfall var(--duration) linear var(--delay) infinite;
+}
+@keyframes snowfall{
+  0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}
+  10%{opacity:var(--opacity)}
+  90%{opacity:var(--opacity)}
+  100%{transform:translate3d(var(--drift),110vh,0) rotate(300deg);opacity:0}
+}
+.panel{box-shadow:0 18px 55px #9c58aa17,0 3px 12px #9c58aa0b}
+@media(prefers-reduced-motion:reduce){
+  .floating-hearts span,.snowflakes span,.top-heart,.result-heart{animation:none!important}
+}
