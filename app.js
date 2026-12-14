@@ -5,7 +5,7 @@
   const cfg = window.MINIK_AILE_CONFIG || {};
   const hasConfig = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
-  let family = null, baby = null, memories = [], channel = null, soundOn = false;
+  let family = null, baby = null, memories = [], channel = null, soundOn = false, refreshTimer = null;
   const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü"};
   const stageForAge = (days) => days < 30 ? "Yenidoğan" : days < 180 ? "Bebek" : days < 365 ? "Minik kaşif" : days < 1095 ? "Yürümeye başlayan" : days < 2190 ? "Çocuk" : "Büyüyen yıldız";
   function setConnection(online, text){const el=$("connection");el.classList.toggle("online",online);el.lastChild.textContent=" "+text;}
@@ -41,13 +41,14 @@
   }
   async function loadFamily(){
     await ensureSession();
+    const tick = await client.rpc("tick_baby_needs"); if(tick.error) throw tick.error;
     const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;
     if(!data){showWelcome();setConnection(true,"Bağlandı");return;}
     family=data.family;baby=data.baby;memories=data.memories||[];showGame();render();setConnection(true,"Canlı bağlantı");
     if(channel)await client.removeChannel(channel);
     channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
   }
-  async function refreshFamily(){try{const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
+  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
   async function createFamily(){
     showError("");const name=$("baby-name").value.trim();if(!name){showError("Bebeğinize bir isim verin. ♡");return;}
     try{$("create-family").disabled=true;await ensureSession();const {data,error}=await client.rpc("create_baby_family",{p_baby_name:name});if(error)throw error;await loadFamily();toast("Aileniz kuruldu! İlk anınız kutlu olsun. ♡");}
@@ -70,6 +71,9 @@
   $("copy-invite").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(family.invite_code);toast("Davet kodu kopyalandı!");}catch(_){toast("Kod: "+family.invite_code);}});
   $("leave-family").addEventListener("click",async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();family=null;baby=null;memories=[];showWelcome();setConnection(false,"Çıkış yapıldı");});
   $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;$("sound-toggle").textContent=soundOn?"♫":"♪";toast(soundOn?"Ses açıldı":"Ses kapatıldı");});
+  if(refreshTimer)clearInterval(refreshTimer);
+  refreshTimer=setInterval(()=>{if(!document.hidden)refreshFamily();},60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&family)refreshFamily();});
   if(!hasConfig){setConnection(false,"Kurulum gerekli");$("welcome-error").textContent="Oyunu etkinleştirmek için README dosyasındaki ücretsiz Supabase kurulumunu tamamlayın.";}
   else loadFamily().catch(e=>{console.error(e);setConnection(false,"Bağlantı hatası");showError(e.message||"Bağlantı kurulamadı.");});
 })();
