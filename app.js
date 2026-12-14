@@ -7,7 +7,21 @@
   const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
   let family = null, baby = null, memories = [], channel = null, soundOn = false, refreshTimer = null;
   const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü"};
-  const stageForAge = (days) => days < 30 ? "Yenidoğan" : days < 180 ? "Bebek" : days < 365 ? "Minik kaşif" : days < 1095 ? "Yürümeye başlayan" : days < 2190 ? "Çocuk" : "Büyüyen yıldız";
+  const growthStages = [
+    {day:0,name:"Yenidoğan",avatar:"👶🏻",note:"Minik yolculuğunuz başladı."},
+    {day:30,name:"Bebek",avatar:"👶🏼",note:"Artık ilk ayınızı geride bıraktınız."},
+    {day:180,name:"Minik kaşif",avatar:"🧸",note:"Dünyayı keşfetme zamanı."},
+    {day:365,name:"Yürümeye başlayan",avatar:"🧒🏻",note:"Yeni maceralar sizi bekliyor."},
+    {day:1095,name:"Çocuk",avatar:"🧒🏼",note:"Her gün yeni bir şey öğreniyor."},
+    {day:2190,name:"Büyüyen yıldız",avatar:"🌟",note:"Kocaman bir yolculuk, nice güzel anılar."}
+  ];
+  function growthForAge(days){
+    let index=0;
+    for(let i=0;i<growthStages.length;i++){if(days>=growthStages[i].day)index=i;else break;}
+    const current=growthStages[index],next=growthStages[index+1]||null;
+    const progress=next?Math.max(0,Math.min(100,((days-current.day)/(next.day-current.day))*100)):100;
+    return {current,next,progress};
+  }
   function setConnection(online, text){const el=$("connection");el.classList.toggle("online",online);el.lastChild.textContent=" "+text;}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
   function showError(message){$("welcome-error").textContent=message||"";}
@@ -48,7 +62,7 @@
     if(channel)await client.removeChannel(channel);
     channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
   }
-  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
+  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
   async function createFamily(){
     showError("");const name=$("baby-name").value.trim();if(!name){showError("Bebeğinize bir isim verin. ♡");return;}
     try{$("create-family").disabled=true;await ensureSession();const {data,error}=await client.rpc("create_baby_family",{p_baby_name:name});if(error)throw error;await loadFamily();toast("Aileniz kuruldu! İlk anınız kutlu olsun. ♡");}
