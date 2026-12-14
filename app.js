@@ -35,8 +35,14 @@
     $("greeting").textContent=baby.name+" ile güzel bir gün!";
     $("baby-age").textContent="Ailenizin "+Math.max(1,Math.floor((Date.now()-new Date(baby.created_at).getTime())/86400000)+1)+". günü";
     const days=Math.max(0,Math.floor((Date.now()-new Date(baby.created_at).getTime())/86400000));
-    $("stage").textContent=stageForAge(days);
-    $("baby-avatar").textContent=days<30?"👶🏻":days<365?"👶🏼":days<1095?"🧒🏻":"🧒🏼";
+    const growth=growthForAge(days);
+    $("stage").textContent=growth.current.name;
+    $("baby-avatar").textContent=growth.current.avatar;
+    $("growth-note").textContent=growth.current.note;
+    $("growth-progress").style.width=growth.progress+"%";
+    $("growth-progress-label").textContent=growth.next
+      ? Math.max(0,growth.next.day-days)+" gün sonra: "+growth.next.name
+      : "Tüm gelişim aşamalarını tamamladı!";
     $("coins").textContent=baby.coins||0;
     const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık"};
     Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??80);$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
@@ -56,6 +62,7 @@
   async function loadFamily(){
     await ensureSession();
     const tick = await client.rpc("tick_baby_needs"); if(tick.error) throw tick.error;
+    const growth = await client.rpc("record_baby_growth_milestones"); if(growth.error) throw growth.error;
     const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;
     if(!data){showWelcome();setConnection(true,"Bağlandı");return;}
     family=data.family;baby=data.baby;memories=data.memories||[];showGame();render();setConnection(true,"Canlı bağlantı");
