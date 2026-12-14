@@ -16,7 +16,7 @@
 2. Supabase > Authentication > Sign In / Providers bölümünde **Anonymous Sign-Ins** özelliğini etkinleştirin.
 3. Supabase > SQL Editor > New query bölümünde `supabase/setup.sql` dosyasının tamamını çalıştırın.
 4. Supabase > Project Settings > API bölümünden Project URL ve anon/public key değerlerini alın.
-5. `config.js` adında yeni bir dosya oluşturun ve aşağıdaki içeriği girin:
+5. Depodaki `config.js` dosyasını açıp Project URL ve anon/public key değerlerinizi girin:
 
 ```js
 window.MINIK_AILE_CONFIG = {
@@ -25,7 +25,7 @@ window.MINIK_AILE_CONFIG = {
 };
 ```
 
-6. `index.html` dosyasında `app.js` satırından önce `<script src="config.js"></script>` ekleyin.
+6. Kaydedip GitHub Pages üzerinden yayınlayın. `config.js` zaten sayfaya bağlıdır.
 7. Supabase > Database > Replication bölümünde `babies` ve `baby_memories` tabloları için Realtime yayınını etkinleştirin.
 8. GitHub Pages veya Cloudflare Pages üzerinden yayınlayın.
 
