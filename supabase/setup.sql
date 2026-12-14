@@ -137,6 +137,10 @@ begin
   return jsonb_build_object('baby',to_jsonb(v_baby),'message',v_message,'coins_earned',v_coins);
 end; $$;
 
+revoke all on function public.create_baby_family(text) from public;
+revoke all on function public.join_baby_family(text) from public;
+revoke all on function public.get_my_baby_family() from public;
+revoke all on function public.apply_baby_action(text) from public;
 grant execute on function public.create_baby_family(text) to authenticated;
 grant execute on function public.join_baby_family(text) to authenticated;
 grant execute on function public.get_my_baby_family() to authenticated;
