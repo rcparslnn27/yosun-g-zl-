@@ -44,22 +44,22 @@ alter table public.baby_members enable row level security;
 alter table public.babies enable row level security;
 alter table public.baby_memories enable row level security;
 
+-- SECURITY DEFINER helper avoids recursive RLS checks on baby_members.
+create or replace function public.is_baby_family_member(p_family_id uuid)
+returns boolean language sql stable security definer set search_path=public,auth as $
+  select exists(select 1 from public.baby_members where family_id=p_family_id and user_id=auth.uid());
+$;
+revoke all on function public.is_baby_family_member(uuid) from public;
+grant execute on function public.is_baby_family_member(uuid) to authenticated;
+
 drop policy if exists "members can read their family" on public.baby_families;
-create policy "members can read their family" on public.baby_families for select to authenticated using (
-  exists(select 1 from public.baby_members m where m.family_id=id and m.user_id=auth.uid())
-);
+create policy "members can read their family" on public.baby_families for select to authenticated using (public.is_baby_family_member(id));
 drop policy if exists "members can read family members" on public.baby_members;
-create policy "members can read family members" on public.baby_members for select to authenticated using (
-  exists(select 1 from public.baby_members own where own.family_id=baby_members.family_id and own.user_id=auth.uid())
-);
+create policy "members can read family members" on public.baby_members for select to authenticated using (public.is_baby_family_member(family_id));
 drop policy if exists "members can read baby" on public.babies;
-create policy "members can read baby" on public.babies for select to authenticated using (
-  exists(select 1 from public.baby_members m where m.family_id=babies.family_id and m.user_id=auth.uid())
-);
+create policy "members can read baby" on public.babies for select to authenticated using (public.is_baby_family_member(family_id));
 drop policy if exists "members can read memories" on public.baby_memories;
-create policy "members can read memories" on public.baby_memories for select to authenticated using (
-  exists(select 1 from public.baby_members m where m.family_id=baby_memories.family_id and m.user_id=auth.uid())
-);
+create policy "members can read memories" on public.baby_memories for select to authenticated using (public.is_baby_family_member(family_id));
 
 create or replace function public.create_baby_family(p_baby_name text)
 returns jsonb language plpgsql security definer set search_path=public,auth as $$
@@ -142,4 +142,10 @@ grant execute on function public.join_baby_family(text) to authenticated;
 grant execute on function public.get_my_baby_family() to authenticated;
 grant execute on function public.apply_baby_action(text) to authenticated;
 
--- Realtime: Dashboard > Database > Replication bölümünden babies ve baby_memories tablolarını açın.
+-- Realtime yayınını etkinleştir (Supabase projesinde supabase_realtime yayını bulunur).
+do $ begin
+  alter publication supabase_realtime add table public.babies;
+exception when duplicate_object then null; end $;
+do $ begin
+  alter publication supabase_realtime add table public.baby_memories;
+exception when duplicate_object then null; end $;
