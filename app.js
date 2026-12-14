@@ -54,7 +54,7 @@
     $("partner-status").textContent=(family.member_count||1)>=2?"♡ İkiniz de aynı bebeğe bağlısınız!":"İkinci ebeveyn bekleniyor…";
     const list=$("memories-list");list.innerHTML="";
     if(!memories.length){const empty=document.createElement("div");empty.className="empty-memory";empty.textContent="İlk anınız burada yer alacak. Bebeğinizle ilgilenmeye başlayın! ✨";list.append(empty);}
-    else memories.slice(0,6).forEach(m=>{const item=document.createElement("div");item.className="memory-item";const b=document.createElement("b");b.textContent=m.title;const p=document.createElement("span");p.textContent=m.description;item.append(b,p);list.append(item);});
+    else [...memories].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,6).forEach(m=>{const item=document.createElement("div");item.className="memory-item";const head=document.createElement("div");head.className="memory-item-head";const b=document.createElement("b");b.textContent=m.title;const time=document.createElement("time");time.className="memory-time";time.dateTime=m.created_at||"";time.textContent=m.created_at?new Intl.DateTimeFormat("tr-TR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(m.created_at)):"";head.append(b,time);const p=document.createElement("span");p.textContent=m.description;item.append(head,p);list.append(item);});
   }
   async function ensureSession(){
     if(!client)throw new Error("Önce Supabase bağlantısı kurulmalı. README dosyasındaki kurulum adımlarını tamamlayın.");
