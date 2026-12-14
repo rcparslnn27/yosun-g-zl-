@@ -1,183 +1,75 @@
+/* Minik Aile — Supabase-backed two-parent baby simulator */
 (() => {
-  const $ = id => document.getElementById(id);
-  const questions = [
-    {q:"En sevdiğim mevsim hangisi?",a:["İlkbahar","Yaz","Sonbahar","Kış"]},
-    {q:"Birlikte en çok ne yapmayı severim?",a:["Film/dizi izlemek","Gezmek","Yemek yemek","Evde takılmak"]},
-    {q:"Beni en hızlı ne mutlu eder?",a:["Güzel bir mesaj","Sarılmak","Küçük bir sürpriz","Birlikte vakit geçirmek"]},
-    {q:"En çok hangi özelliğimle gurur duyarım?",a:["Sabırlı olmam","Komik olmam","Dürüst olmam","Yardımsever olmam"]},
-    {q:"Hayalimdeki tatil hangisi?",a:["Deniz kenarı","Doğa içinde","Büyük bir şehir","Romantik bir kaçamak"]},
-    {q:"Canım sıkkın olduğunda ne isterim?",a:["Konuşmak","Sarılmak","Biraz yalnız kalmak","Dikkatimin dağılması"]},
-    {q:"En sevdiğim hediye türü hangisi?",a:["El yazısı not","Takı/aksesuar","Birlikte deneyim","Beklenmedik sürpriz"]},
-    {q:"Hangisi beni daha iyi anlatır?",a:["Duygusal","Eğlenceli","Sakin","Heyecanlı"]},
-    {q:"Bir gün boş olsam ne yaparım?",a:["Uyurum","Dışarı çıkarım","Oyun oynarım","Sevdiklerimle vakit geçiririm"]},
-    {q:"İlişkimizde en sevdiğim şey ne?",a:["Güven","Eğlence","İlgi","Birbirimizi anlamak"]},
-    {q:"En çok hangi mesajı almayı severim?",a:["Seni özledim","Günaydın aşkım","Yanındayım","Seni seviyorum"]},
-    {q:"Tartışınca ilk ne yaparım?",a:["Hemen konuşurum","Biraz sakinleşirim","İçime atarım","Barışmak için adım atarım"]},
-    {q:"En sevdiğim buluşma hangisi?",a:["Romantik akşam yemeği","Sahil yürüyüşü","Kahve ve sohbet","Evde film gecesi"]},
-    {q:"Beni en çok ne güldürür?",a:["Saçma şakalar","Komik videolar","Taklitler","Seninle yaşadıklarımız"]},
-    {q:"İleride birlikte en çok ne yapmak isterim?",a:["Seyahat etmek","Bir ev kurmak","Yeni şeyler denemek","Bol bol anı biriktirmek"]}
-  ];
-  const surprises=["İyi ki yollarımız kesişmiş. En güzel tesadüfüm sensin. 💗","Bazen tek bir mesajın bile bütün günümü güzelleştirebilir. 💌","Birlikte güldüğümüz her an, favori anılarımdan biri. ✨","Seni tanımak, her gün yeni bir güzellik keşfetmek gibi. 🌷","Cevaplarımız farklı olsa da aynı takımdayız: biz. ❤️"];
-  let client=null, room=null, playerId=null, channel=null, state=null, busy=false;
-  const show = id => { ["setup","lobby","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id)); };
-  const err = (id,msg) => $(id).textContent=msg||"";
-  const configured = () => window.SUPABASE_URL && window.SUPABASE_ANON_KEY && !window.SUPABASE_URL.includes("SUPABASE_") && !window.SUPABASE_ANON_KEY.includes("SUPABASE_");
-  function initClient(){
-    if(!configured()) throw new Error("Önce config.js dosyasına Supabase URL ve anon key bilgilerini eklemelisin.");
-    if(!client) client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
-    return client;
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const cfg = window.MINIK_AILE_CONFIG || {};
+  const hasConfig = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
+  const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
+  let family = null, baby = null, memories = [], channel = null, soundOn = false;
+  const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü"};
+  const stageForAge = (days) => days < 30 ? "Yenidoğan" : days < 180 ? "Bebek" : days < 365 ? "Minik kaşif" : days < 1095 ? "Yürümeye başlayan" : days < 2190 ? "Çocuk" : "Büyüyen yıldız";
+  function setConnection(online, text){const el=$("connection");el.classList.toggle("online",online);el.lastChild.textContent=" "+text;}
+  function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
+  function showError(message){$("welcome-error").textContent=message||"";}
+  function showWelcome(){ $("welcome").classList.remove("hidden"); $("game").classList.add("hidden"); }
+  function showGame(){ $("welcome").classList.add("hidden"); $("game").classList.remove("hidden"); }
+  function clamp(n){return Math.max(0,Math.min(100,Number(n)||0));}
+  function render(){
+    if(!baby||!family)return;
+    const stats=baby.stats||{};
+    $("baby-title").textContent=baby.name;
+    $("greeting").textContent=baby.name+" ile güzel bir gün!";
+    $("baby-age").textContent="Ailenizin "+Math.max(1,Math.floor((Date.now()-new Date(baby.created_at).getTime())/86400000)+1)+". günü";
+    const days=Math.max(0,Math.floor((Date.now()-new Date(baby.created_at).getTime())/86400000));
+    $("stage").textContent=stageForAge(days);
+    $("baby-avatar").textContent=days<30?"👶🏻":days<365?"👶🏼":days<1095?"🧒🏻":"🧒🏼";
+    $("coins").textContent=baby.coins||0;
+    const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık"};
+    Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??80);$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
+    $("invite-display").textContent=family.invite_code||"--------";
+    $("parent-count").textContent=(family.member_count||1)+" ebeveyn bağlı";
+    $("partner-status").textContent=(family.member_count||1)>=2?"♡ İkiniz de aynı bebeğe bağlısınız!":"İkinci ebeveyn bekleniyor…";
+    const list=$("memories-list");list.innerHTML="";
+    if(!memories.length){const empty=document.createElement("div");empty.className="empty-memory";empty.textContent="İlk anınız burada yer alacak. Bebeğinizle ilgilenmeye başlayın! ✨";list.append(empty);}
+    else memories.slice(0,6).forEach(m=>{const item=document.createElement("div");item.className="memory-item";const b=document.createElement("b");b.textContent=m.title;const p=document.createElement("span");p.textContent=m.description;item.append(b,p);list.append(item);});
   }
-  const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
-  const cleanName = n => n.trim().slice(0,18);
-  function renderLobby(){
-    $("roomCodeDisplay").textContent=room.room_code;
-    $("lobbyP1").textContent=room.state.players[0]?.name||"Oyuncu 1";
-    $("lobbyP2").textContent=room.state.players[1]?.name||"Bekleniyor…";
-    $("lobbyStatus").textContent=room.state.players.length===2?"İkiniz de hazırsınız. Oyunu başlatabilirsiniz!":"Sevgilinin katılması bekleniyor…";
-    $("startBtn").disabled=room.state.players.length!==2 || room.state.host!==playerId;
-    $("startBtn").textContent=room.state.host===playerId?"Oyuna başla ♥":"Oda sahibinin başlatması bekleniyor…";
+  async function ensureSession(){
+    if(!client)throw new Error("Önce Supabase bağlantısı kurulmalı. README dosyasındaki kurulum adımlarını tamamlayın.");
+    let {data:{session},error}=await client.auth.getSession();if(error)throw error;
+    if(!session){const res=await client.auth.signInAnonymously();if(res.error)throw res.error;session=res.data.session;}
+    return session;
   }
-  function renderGame(){
-    state=room.state;
-    const p=state.players, turn=state.turn, q=questions[state.index];
-    if(!q || !Array.isArray(p) || p.length!==2){ err("gameError","Oyun verisi geçersiz. Yeni bir oda oluşturup tekrar deneyin."); return; }
-    $("scoreName1").textContent=p[0].name; $("scoreName2").textContent=p[1].name;
-    $("score1").textContent=state.scores[0]; $("score2").textContent=state.scores[1];
-    $("roundNo").textContent=state.index+1; $("roundTotal").textContent=questions.length;
-    const isOwner=state.phase==="owner" ? playerId===p[turn].id : playerId===p[1-turn].id;
-    $("roundTitle").textContent=state.phase==="owner"
-      ? (isOwner?"Sıra sende!":"Sevgilinin cevabı bekleniyor…")
-      : (isOwner?"Tahmin sırası sende!":"Sevgilinin tahmini bekleniyor…");
-    $("turnLabel").textContent=state.phase==="owner" ? p[turn].name.toLocaleUpperCase("tr")+" CEVAPLIYOR" : p[turn].name.toLocaleUpperCase("tr")+" İÇİN TAHMİN";
-    $("questionText").textContent=q.q;
-    $("questionHelp").textContent=state.phase==="owner"?"Önce kendin için doğru cevabı seç.":"Sence partnerinin cevabı hangisi?";
-    const choices=$("choices"); choices.innerHTML="";
-    const already=state.phase==="owner" ? state.answers[turn]!==null : state.guesses[1-turn]!==null;
-    q.a.forEach((answer,i)=>{
-      const b=document.createElement("button"); b.className="choice"; b.textContent=answer;
-      b.disabled=!isOwner||already||busy;
-      b.addEventListener("click",()=>submitAnswer(i));
-      choices.appendChild(b);
-    });
-    $("gameNotice").classList.toggle("hidden",!already || isOwner);
-    $("gameNotice").textContent=state.phase==="owner"?"Cevap kaydedildi. Diğer oyuncu bekleniyor.":"Tahminin kaydedildi. Sonuç bekleniyor…";
+  async function loadFamily(){
+    await ensureSession();
+    const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;
+    if(!data){showWelcome();setConnection(true,"Bağlandı");return;}
+    family=data.family;baby=data.baby;memories=data.memories||[];showGame();render();setConnection(true,"Canlı bağlantı");
+    if(channel)await client.removeChannel(channel);
+    channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
   }
-  function renderResult(){
-    const p=room.state.players,s=room.state.scores;
-    $("finalName1").textContent=p[0].name; $("finalName2").textContent=p[1].name;
-    $("final1").textContent=s[0]; $("final2").textContent=s[1];
-    $("resultTitle").textContent=s[0]===s[1]?"Birbirinize çok yakınsınız! 💞":(s[0]>s[1]?p[0].name:p[1].name)+" bugün biraz daha iyi tanıyor! 💗";
-    $("resultMessage").textContent=questions.length+" soruda "+(s[0]+s[1])+" puan topladınız. En güzeli, birbirinizi tanımaya devam etmeniz.";
-    $("surpriseText").textContent=surprises[Math.floor(Math.random()*surprises.length)];
+  async function refreshFamily(){try{const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
+  async function createFamily(){
+    showError("");const name=$("baby-name").value.trim();if(!name){showError("Bebeğinize bir isim verin. ♡");return;}
+    try{$("create-family").disabled=true;await ensureSession();const {data,error}=await client.rpc("create_baby_family",{p_baby_name:name});if(error)throw error;await loadFamily();toast("Aileniz kuruldu! İlk anınız kutlu olsun. ♡");}
+    catch(e){showError(e.message||"Aile oluşturulamadı.");}finally{$("create-family").disabled=false;}
   }
-  function applyRoom(data){
-    if(!data || !data.state) return;
-    const incoming=Number(data.state.revision||0);
-    const current=Number(room?.state?.revision||0);
-    // Gecikmiş Realtime olaylarının daha yeni oyun durumunu geri almasını engelle.
-    if(room && incoming<current) return;
-    room=data;
-    if(room.state.status==="waiting"){show("lobby");renderLobby();}
-    else if(room.state.status==="playing"){show("game");renderGame();}
-    else if(room.state.status==="finished"){show("result");renderResult();}
-    else throw new Error("Bilinmeyen oyun durumu.");
+  async function joinFamily(){
+    showError("");const code=$("invite-code").value.trim().toUpperCase();if(!/^[A-F0-9]{8}$/.test(code)){showError("8 karakterli davet kodunu kontrol edin.");return;}
+    try{$("join-family").disabled=true;await ensureSession();const {error}=await client.rpc("join_baby_family",{p_invite_code:code});if(error)throw error;await loadFamily();toast("Aileye katıldın! Hoş geldin. ♡");}
+    catch(e){showError(e.message||"Aileye katılınamadı.");}finally{$("join-family").disabled=false;}
   }
-  async function refresh(){
-    const {data,error}=await client.from("game_rooms").select("*").eq("room_code",room.room_code).single();
-    if(error) throw error;
-    if(!data || !data.state) throw new Error("Oda verisi alınamadı.");
-    applyRoom(data);
+  async function doAction(action){
+    const button=document.querySelector('[data-action="'+action+'"]');if(button)button.disabled=true;
+    try{const {data,error}=await client.rpc("apply_baby_action",{p_action:action});if(error)throw error;baby=data.baby;memories=data.memories||memories;family.member_count=data.member_count||family.member_count;render();$("action-message").textContent=data.message||"Bebeğiniz mutlu! ♡";if(soundOn)beep();toast(actionNames[action]+" tamamlandı · +"+(data.coins_earned||0)+" yıldız");}
+    catch(e){toast(e.message||"İşlem yapılamadı.");}finally{if(button)button.disabled=false;}
   }
-  function subscribe(){
-    if(channel) client.removeChannel(channel);
-    channel=client.channel("room-"+room.room_code)
-      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"room_code=eq."+room.room_code},payload=>{
-        if(!payload.new || !payload.new.state) return;
-        applyRoom(payload.new);
-      })
-      .subscribe(status=>{
-        if(status==="CHANNEL_ERROR" || status==="TIMED_OUT") {
-          const target=$("game").classList.contains("hidden") ? "lobbyError" : "gameError";
-          err(target,"Canlı bağlantı kesildi. İnternetini kontrol edip sayfayı yenile.");
-        }
-      });
-  }
-  async function saveState(next){
-    const expected=Number(room.state.revision||0);
-    next.revision=expected+1;
-    // Sadece beklenen eski sürüm hâlâ veritabanındaysa yaz: çift tıklama /
-    // gecikmiş cihaz güncellemesi diğer oyuncunun ilerlemesini ezemez.
-    const {data,error}=await client.from("game_rooms")
-      .update({state:next})
-      .eq("room_code",room.room_code)
-      .filter("state->>revision","eq",String(expected))
-      .select()
-      .maybeSingle();
-    if(error) throw error;
-    if(!data){
-      await refresh();
-      return;
-    }
-    applyRoom(data);
-    await refresh();
-  }
-  async function createRoom(){
-    try{
-      err("setupError","");
-      const name=cleanName($("playerName").value); if(!name) throw new Error("Lütfen adını yaz.");
-      initClient(); playerId=crypto.randomUUID(); const roomCode=code();
-      const initial={revision:0,host:playerId,players:[{id:playerId,name}],status:"waiting",index:0,turn:0,phase:"owner",answers:[null,null],guesses:[null,null],scores:[0,0]};
-      const {data,error}=await client.from("game_rooms").insert({room_code:roomCode,state:initial}).select().single();
-      if(error) throw error; room=data; subscribe(); show("lobby"); renderLobby();
-    }catch(e){err("setupError",e.message||"Oda oluşturulamadı.");}
-  }
-  async function joinRoom(){
-    try{
-      err("setupError","");
-      const name=cleanName($("playerName").value), roomCode=$("roomCode").value.trim().toUpperCase();
-      if(!name||!roomCode) throw new Error("Adını ve oda kodunu gir.");
-      initClient(); playerId=crypto.randomUUID();
-      const {data,error}=await client.from("game_rooms").select("*").eq("room_code",roomCode).single();
-      if(error||!data) throw new Error("Bu oda bulunamadı. Kodu kontrol et.");
-      if(data.state.status!=="waiting") throw new Error("Bu oyuna artık katılınamıyor.");
-      if(data.state.players.length>=2) throw new Error("Bu oda dolu.");
-      room=data; const next={...data.state,players:[...data.state.players,{id:playerId,name}]};
-      await saveState(next); subscribe(); show("lobby"); renderLobby();
-    }catch(e){err("setupError",e.message||"Odaya katılınamadı.");}
-  }
-  async function startGame(){
-    try{
-      const next={...room.state,status:"playing",index:0,turn:0,phase:"owner",answers:[null,null],guesses:[null,null],scores:[0,0]};
-      await saveState(next);
-    }catch(e){err("lobbyError",e.message);}
-  }
-  async function submitAnswer(index){
-    if(busy)return;
-    if(!Number.isInteger(index)||index<0||index>3)return;
-    busy=true;
-    const buttons=[...$("choices").querySelectorAll("button")];
-    buttons.forEach(b=>b.disabled=true);
-    try{
-      // Hamleler tek bir veritabanı işlemi içinde sırayla doğrulanıp uygulanır.
-      const {data,error}=await client.rpc("submit_game_action",{
-        p_room_code:room.room_code,
-        p_player_id:playerId,
-        p_choice:index
-      });
-      if(error) throw error;
-      if(data && data.error) throw new Error(data.error);
-      await refresh();
-    }catch(e){
-      err("gameError",e.message||"Cevap kaydedilemedi. Lütfen tekrar deneyin.");
-      await refresh().catch(()=>{});
-    }finally{
-      busy=false;
-      if(room?.state?.status==="playing")renderGame();
-    }
-  }
-  $("createBtn").addEventListener("click",createRoom);
-  $("joinBtn").addEventListener("click",joinRoom);
-  $("startBtn").addEventListener("click",startGame);
-  $("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.room_code);$("copyCode").textContent="Kopyalandı!";}catch{$("copyCode").textContent=room.room_code;}});
-  $("playAgain").addEventListener("click",()=>{location.reload();});
+  function beep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.start();o.stop(c.currentTime+.12);}catch(_){}}
+  $("create-family").addEventListener("click",createFamily);$("join-family").addEventListener("click",joinFamily);
+  $("baby-name").addEventListener("keydown",e=>{if(e.key==="Enter")createFamily();});$("invite-code").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,"").slice(0,8));
+  document.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>doAction(btn.dataset.action)));
+  $("copy-invite").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(family.invite_code);toast("Davet kodu kopyalandı!");}catch(_){toast("Kod: "+family.invite_code);}});
+  $("leave-family").addEventListener("click",async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();family=null;baby=null;memories=[];showWelcome();setConnection(false,"Çıkış yapıldı");});
+  $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;$("sound-toggle").textContent=soundOn?"♫":"♪";toast(soundOn?"Ses açıldı":"Ses kapatıldı");});
+  if(!hasConfig){setConnection(false,"Kurulum gerekli");$("welcome-error").textContent="Oyunu etkinleştirmek için README dosyasındaki ücretsiz Supabase kurulumunu tamamlayın.";}
+  else loadFamily().catch(e=>{console.error(e);setConnection(false,"Bağlantı hatası");showError(e.message||"Bağlantı kurulamadı.");});
 })();

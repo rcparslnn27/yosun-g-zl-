@@ -2,75 +2,67 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#a855f7">
-  <title>Beni Ne Kadar Tanıyorsun? 💗</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff4f5">
+  <meta name="description" content="İki kişilik sevimli bebek büyütme simülasyonu.">
+  <title>Minik Aile — Birlikte büyütelim</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="floating-hearts" aria-hidden="true"><span>♥</span><span>♡</span><span class="initial-heart"><i>R</i><b>A</b></span><span>♡</span><span>♥</span><span class="initial-heart"><i>R</i><b>A</b></span><span>♥</span></div>
-  <div class="snowflakes" aria-hidden="true">
-    <span style="--x:2%;--size:20px;--duration:8s;--delay:-1s;--drift:18px;--opacity:.98">❄</span>
-    <span style="--x:7%;--size:12px;--duration:11s;--delay:-6s;--drift:-24px;--opacity:.85">✻</span>
-    <span style="--x:12%;--size:24px;--duration:9s;--delay:-3s;--drift:30px;--opacity:.85">✻</span>
-    <span style="--x:17%;--size:15px;--duration:12s;--delay:-9s;--drift:-20px;--opacity:.98">✻</span>
-    <span style="--x:22%;--size:19px;--duration:10s;--delay:-4s;--drift:22px;--opacity:.85">❄</span>
-    <span style="--x:27%;--size:11px;--duration:13s;--delay:-11s;--drift:-16px;--opacity:.85">✻</span>
-    <span style="--x:32%;--size:23px;--duration:9s;--delay:-7s;--drift:28px;--opacity:.98">✻</span>
-    <span style="--x:37%;--size:14px;--duration:12s;--delay:-2s;--drift:-22px;--opacity:.85">✻</span>
-    <span style="--x:42%;--size:18px;--duration:10s;--delay:-8s;--drift:20px;--opacity:.85">❄</span>
-    <span style="--x:47%;--size:12px;--duration:14s;--delay:-12s;--drift:-18px;--opacity:.98">✻</span>
-    <span style="--x:52%;--size:25px;--duration:9s;--delay:-5s;--drift:26px;--opacity:.85">✻</span>
-    <span style="--x:57%;--size:14px;--duration:12s;--delay:-10s;--drift:-20px;--opacity:.85">✻</span>
-    <span style="--x:62%;--size:21px;--duration:10s;--delay:-3s;--drift:24px;--opacity:.98">❄</span>
-    <span style="--x:67%;--size:12px;--duration:13s;--delay:-9s;--drift:-18px;--opacity:.85">✻</span>
-    <span style="--x:72%;--size:24px;--duration:9s;--delay:-6s;--drift:30px;--opacity:.85">✻</span>
-    <span style="--x:77%;--size:15px;--duration:11s;--delay:-2s;--drift:-24px;--opacity:.98">✻</span>
-    <span style="--x:82%;--size:20px;--duration:10s;--delay:-8s;--drift:22px;--opacity:.85">❄</span>
-    <span style="--x:87%;--size:13px;--duration:13s;--delay:-11s;--drift:-18px;--opacity:.85">✻</span>
-    <span style="--x:92%;--size:23px;--duration:9s;--delay:-4s;--drift:26px;--opacity:.98">✻</span>
-    <span style="--x:97%;--size:15px;--duration:12s;--delay:-7s;--drift:-22px;--opacity:.85">✻</span>
-    <span style="--x:5%;--size:9px;--duration:7s;--delay:-3s;--drift:14px;--opacity:.85">❄</span>
-    <span style="--x:31%;--size:9px;--duration:8s;--delay:-6s;--drift:-16px;--opacity:.98">✻</span>
-    <span style="--x:59%;--size:10px;--duration:7s;--delay:-1s;--drift:18px;--opacity:.85">✻</span>
-    <span style="--x:90%;--size:10px;--duration:8s;--delay:-5s;--drift:-14px;--opacity:.85">✻</span>
-  </div>
-  <main class="app">
-    <header class="top">
-      <div class="brand-mark">♥</div>
-      <div><p class="eyebrow">İKİNİZİN KÜÇÜK DÜNYASI</p><h1>Beni Ne Kadar<br><em>Tanıyorsun?</em></h1></div>
-      <div class="top-heart">💗</div>
-    </header>
-    <section id="setup" class="panel">
-      <div class="intro"><div class="intro-icon">💌</div><h2>Birbirinizi ne kadar iyi tanıyorsunuz?</h2><p>Bir oda kurun, sevgilinizi davet edin ve bakalım cevaplarınız ne kadar uyuşuyor!</p></div>
-      <div class="field"><label for="playerName">Senin adın</label><input id="playerName" maxlength="18" placeholder="Örn. Deniz" autocomplete="nickname"></div>
-      <div class="field"><label for="roomCode">Oda kodu <small>(katılacaksan doldur)</small></label><input id="roomCode" maxlength="6" placeholder="6 haneli kod" autocapitalize="characters"></div>
-      <div class="actions"><button id="createBtn" class="primary">Yeni oda oluştur <span>♥</span></button><button id="joinBtn" class="secondary">Odaya katıl</button></div>
-      <p class="hint">Ayrı telefonlardan oynamak için ikiniz de bu siteyi açın. Bir kişi oda oluşturur, diğeri kodla katılır.</p><p id="setupError" class="error" role="alert"></p>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Minik Aile ana sayfa"><span class="brand-mark">♡</span><span>minik aile</span></a>
+    <div class="top-actions"><span id="connection" class="connection"><i></i> Bağlantı bekleniyor</span><button id="sound-toggle" class="icon-btn" type="button" aria-label="Ses">♫</button></div>
+  </header>
+  <main class="shell">
+    <section id="welcome" class="welcome panel">
+      <div class="welcome-art"><div class="sun">✦</div><div class="cloud">☁</div><div class="crib">🧸</div><div class="heart h1">♥</div><div class="heart h2">♥</div></div>
+      <div class="welcome-copy">
+        <span class="eyebrow">İKİNİZİN KÜÇÜK DÜNYASI</span>
+        <h1>Birlikte büyütmeye<br><em>hazır mısınız?</em></h1>
+        <p>Bir bebeğiniz olsun. Ona isim verin, ihtiyaçlarıyla ilgilenin ve ilk anılarını birlikte biriktirin.</p>
+        <div class="setup-grid">
+          <label class="field-label">Bebeğinizin adı<input id="baby-name" maxlength="24" placeholder="Örn. Papatya" autocomplete="off"></label>
+          <button id="create-family" class="primary-btn" type="button">Ailemizi oluştur <span>→</span></button>
+        </div>
+        <div class="join-line"><span>Zaten bir davet kodunuz var mı?</span><div class="join-controls"><input id="invite-code" maxlength="8" placeholder="8 haneli kod" autocomplete="off"><button id="join-family" class="text-btn" type="button">Aileye katıl</button></div></div>
+        <p id="welcome-error" class="error" role="alert"></p>
+      </div>
     </section>
-    <section id="lobby" class="panel hidden">
-      <div class="section-kicker">OYUN ODANIZ</div><h2>Birazdan başlıyoruz! ✨</h2>
-      <div class="room-code-wrap"><span>ODA KODU</span><strong id="roomCodeDisplay">------</strong><button id="copyCode" class="copy">Kopyala</button></div>
-      <div class="players"><div class="player-card"><div class="avatar">🧸</div><strong id="lobbyP1">Oyuncu 1</strong><small>Oyuncu 1</small></div><div class="versus">♡</div><div class="player-card"><div class="avatar">🐻</div><strong id="lobbyP2">Bekleniyor…</strong><small>Oyuncu 2</small></div></div>
-      <p id="lobbyStatus" class="hint center">Sevgilinin katılması bekleniyor…</p><button id="startBtn" class="primary" disabled>Oyuna başla ♥</button><p id="lobbyError" class="error"></p>
+
+    <section id="game" class="game hidden">
+      <div class="game-heading"><div><span class="eyebrow">BİRLİKTE BÜYÜYORUZ</span><h1 id="greeting">Minik aileniz</h1><p id="family-subtitle">Her küçük an, güzel bir anı.</p></div><div class="coin-pill">✦ <b id="coins">0</b> yıldız</div></div>
+      <div class="dashboard">
+        <section class="baby-card panel">
+          <div class="baby-sky"><span class="sky-star s1">✦</span><span class="sky-star s2">✧</span><span class="sky-cloud">☁</span><div class="baby-avatar" id="baby-avatar" aria-label="Bebek">👶🏻</div><div class="sparkle sp1">✦</div><div class="sparkle sp2">♥</div></div>
+          <div class="baby-info"><span id="stage" class="stage-pill">Yenidoğan</span><h2 id="baby-title">Minik bebeğiniz</h2><p id="baby-age">Birlikte geçirdiğiniz ilk gün</p><div class="parents"><span>♡</span><span id="parent-count">1 ebeveyn bağlı</span></div></div>
+          <div class="baby-actions">
+            <button class="action-btn" data-action="feed"><span>🍼</span><b>Besle</b><small>+Tokluk</small></button>
+            <button class="action-btn" data-action="sleep"><span>🌙</span><b>Uyut</b><small>+Enerji</small></button>
+            <button class="action-btn" data-action="bath"><span>🛁</span><b>Banyo</b><small>+Temizlik</small></button>
+            <button class="action-btn" data-action="play"><span>🧸</span><b>Oyna</b><small>+Mutluluk</small></button>
+            <button class="action-btn" data-action="doctor"><span>🩺</span><b>Kontrol</b><small>+Sağlık</small></button>
+          </div>
+          <p id="action-message" class="action-message" aria-live="polite">Bebeğiniz sizin ilginizi bekliyor. ♡</p>
+        </section>
+        <aside class="side-column">
+          <section class="needs-card panel"><div class="section-title"><div><span class="eyebrow">GÜNLÜK BAKIM</span><h2>İhtiyaçları</h2></div><span class="status-heart">♡</span></div>
+            <div class="need"><div class="need-head"><span>🍼 Tokluk</span><b id="hunger-value">80%</b></div><div class="meter"><i id="hunger-bar" style="width:80%"></i></div></div>
+            <div class="need"><div class="need-head"><span>⚡ Enerji</span><b id="energy-value">80%</b></div><div class="meter energy"><i id="energy-bar" style="width:80%"></i></div></div>
+            <div class="need"><div class="need-head"><span>🫧 Temizlik</span><b id="hygiene-value">80%</b></div><div class="meter hygiene"><i id="hygiene-bar" style="width:80%"></i></div></div>
+            <div class="need"><div class="need-head"><span>💗 Mutluluk</span><b id="happiness-value">90%</b></div><div class="meter happiness"><i id="happiness-bar" style="width:90%"></i></div></div>
+            <div class="need"><div class="need-head"><span>🌱 Sağlık</span><b id="health-value">100%</b></div><div class="meter health"><i id="health-bar" style="width:100%"></i></div></div>
+          </section>
+          <section class="family-card panel"><div class="section-title"><div><span class="eyebrow">BİZİM AİLEMİZ</span><h2>Birlikte oynayın</h2></div>♡</div><p>Bu kodu sevgilinle paylaş, aynı bebeğe iki telefondan bakın.</p><div class="invite-box"><code id="invite-display">••••••••</code><button id="copy-invite" class="copy-btn" type="button">Kopyala</button></div><div id="partner-status" class="partner-status">İkinci ebeveyn bekleniyor…</div></section>
+        </aside>
+      </div>
+      <section class="memories panel"><div class="section-title"><div><span class="eyebrow">KÜÇÜK MUTLULUKLAR</span><h2>Anı defterimiz</h2></div><span class="memory-icon">📖</span></div><div id="memories-list" class="memories-list"><div class="empty-memory">İlk anınız burada yer alacak. Bebeğinizle ilgilenmeye başlayın! ✨</div></div></section>
+      <button id="leave-family" class="leave-btn" type="button">Bu cihazdan çıkış yap</button>
     </section>
-    <section id="game" class="panel hidden">
-      <div class="game-head"><div><div class="section-kicker">BİRBİRİNİZİ KEŞFEDİN</div><h2 id="roundTitle">Sıra sende!</h2></div><div class="round-pill"><span id="roundNo">1</span> / <span id="roundTotal">15</span></div></div>
-      <div class="scoreboard"><div><span class="score-name" id="scoreName1">Oyuncu 1</span><strong id="score1">0</strong></div><div class="score-divider">♡</div><div><span class="score-name" id="scoreName2">Oyuncu 2</span><strong id="score2">0</strong></div></div>
-      <div class="question-card"><div class="question-icon">💭</div><p class="question-label" id="turnLabel">SENİN HAKKINDA</p><h3 id="questionText">En sevdiğim mevsim hangisi?</h3><p id="questionHelp" class="question-help">Önce kendin için doğru cevabı seç.</p><div id="choices" class="choices"></div></div>
-      <div id="gameNotice" class="notice hidden"></div><p id="gameError" class="error"></p>
-    </section>
-    <section id="result" class="panel hidden">
-      <div class="result-heart">💞</div><div class="section-kicker">SONUÇLARINIZ</div><h2 id="resultTitle">Aşk uyumunuz!</h2><p id="resultMessage" class="result-message"></p>
-      <div class="final-scores"><div><strong id="final1">0</strong><span id="finalName1">Oyuncu 1</span></div><div class="final-heart">♥</div><div><strong id="final2">0</strong><span id="finalName2">Oyuncu 2</span></div></div>
-      <div class="surprise"><span>💌 SANA KÜÇÜK BİR NOT</span><p id="surpriseText"></p></div><button id="playAgain" class="primary">Yeniden oyna ♥</button><p class="hint center">Bu anı ekran görüntüsü alarak saklayabilirsiniz.</p>
-    </section>
-    <footer>Birlikte daha güzel. <span>♥</span></footer>
+    <footer>Minik Aile <span>•</span> İki kalp, bir minik dünya ♡</footer>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script><script src="app.js"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
 </body>
 </html>
