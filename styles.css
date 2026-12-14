@@ -19,3 +19,9 @@
 .birthday-banner b{display:block;color:#bd7a8e;font-size:12px}
 .birthday-banner p{margin:4px 0 0;color:#987e89;font-size:10px;line-height:1.45}
 .birthday-confetti{margin-left:auto;font-size:21px}
+
+/* Memory timestamps and clearer journal cards */
+.memory-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.memory-item-head b{margin:0}
+.memory-time{flex:none;color:#b6a2ab;font-size:9px;white-space:nowrap}
+.memory-item>span{display:block}
