@@ -5,7 +5,7 @@
   const cfg = window.MINIK_AILE_CONFIG || {};
   const hasConfig = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
-  let family = null, baby = null, memories = [], channel = null, soundOn = false, refreshTimer = null;
+  let family = null, baby = null, memories = [], channel = null, soundOn = false, refreshTimer = null, birthdayNotice = null;
   const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü"};
   const growthStages = [
     {day:0,name:"Yenidoğan",avatar:"👶🏻",note:"Minik yolculuğunuz başladı."},
@@ -44,6 +44,9 @@
       ? Math.max(0,growth.next.day-days)+" gün sonra: "+growth.next.name
       : "Tüm gelişim aşamalarını tamamladı!";
     $("coins").textContent=baby.coins||0;
+    const birthdayBanner=$("birthday-banner");
+    birthdayBanner.classList.toggle("hidden",!birthdayNotice);
+    if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
     const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık"};
     Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??80);$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
     $("invite-display").textContent=family.invite_code||"--------";
@@ -63,13 +66,16 @@
     await ensureSession();
     const tick = await client.rpc("tick_baby_needs"); if(tick.error) throw tick.error;
     const growth = await client.rpc("record_baby_growth_milestones"); if(growth.error) throw growth.error;
-    const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;
+    const birthday = await client.rpc("check_baby_birthday"); if(birthday.error) throw birthday.error;
+    birthdayNotice = birthday.data?.celebrated ? birthday.data : null;
+    const {data,error}=await client.rpc("get_my_baby_family");
+    if(birthdayNotice) toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");if(error)throw error;
     if(!data){showWelcome();setConnection(true,"Bağlandı");return;}
     family=data.family;baby=data.baby;memories=data.memories||[];showGame();render();setConnection(true,"Canlı bağlantı");
     if(channel)await client.removeChannel(channel);
     channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
   }
-  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
+  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const birthday=await client.rpc("check_baby_birthday");if(birthday.error)throw birthday.error;if(birthday.data?.celebrated){birthdayNotice=birthday.data;toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");}const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
   async function createFamily(){
     showError("");const name=$("baby-name").value.trim();if(!name){showError("Bebeğinize bir isim verin. ♡");return;}
     try{$("create-family").disabled=true;await ensureSession();const {data,error}=await client.rpc("create_baby_family",{p_baby_name:name});if(error)throw error;await loadFamily();toast("Aileniz kuruldu! İlk anınız kutlu olsun. ♡");}
