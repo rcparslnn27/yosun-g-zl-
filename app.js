@@ -29,25 +29,28 @@
   function showGame(){ $("welcome").classList.add("hidden"); $("game").classList.remove("hidden"); }
   function clamp(n){return Math.max(0,Math.min(100,Number(n)||0));}
   function babyFace(mood){
-    const eyes = mood==="sleep" ? '<path d="M57 83 Q68 91 79 83" /><path d="M101 83 Q112 91 123 83" />' :
-      mood==="cry" ? '<path d="M57 82 Q67 72 78 82" /><path d="M102 82 Q112 72 123 82" />' :
-      mood==="sick" ? '<path d="M57 84 Q67 78 78 84" /><path d="M102 84 Q112 78 123 84" />' :
-      '<ellipse cx="68" cy="82" rx="6" ry="9" fill="#49343a" stroke="none"/><ellipse cx="112" cy="82" rx="6" ry="9" fill="#49343a" stroke="none"/><circle cx="70" cy="79" r="2" fill="white" stroke="none"/><circle cx="114" cy="79" r="2" fill="white" stroke="none"/>';
-    const mouth = mood==="happy" ? '<path d="M78 112 Q90 130 102 112" />' :
-      mood==="cry" ? '<ellipse cx="90" cy="119" rx="9" ry="12" />' :
-      mood==="sleep" ? '<path d="M82 116 Q90 120 98 116" />' :
-      mood==="sick" ? '<path d="M80 119 Q90 110 100 119" />' :
-      '<path d="M80 118 Q90 108 100 118" />';
-    const tears = mood==="cry" ? '<path d="M57 91 Q49 105 57 111 Q65 105 57 91Z M123 91 Q115 105 123 111 Q131 105 123 91Z" fill="#79c9ed" stroke="none"/>' : '';
-    const blush = mood==="sick" ? '#e9a1a1' : '#f3a6ad';
-    return `<svg class="baby-face" viewBox="0 0 180 180" role="img" aria-label="${({happy:"Mutlu",cry:"Ağlıyor",sleep:"Uyuyor",sick:"Hasta",sad:"Üzgün",dirty:"Rahatsız"}[mood]||"Bebek")} yüz ifadesi">
-      <path d="M34 76 Q25 22 90 20 Q155 22 146 76 L139 113 Q129 151 90 154 Q51 151 41 113Z" fill="#f4c99f" stroke="#d99e7d" stroke-width="3"/>
-      <path d="M38 64 Q34 18 90 18 Q146 18 142 64 Q128 44 112 42 Q79 55 38 64Z" fill="#8b5945"/>
-      <circle cx="38" cy="96" r="12" fill="#f4c99f" stroke="#d99e7d" stroke-width="3"/><circle cx="142" cy="96" r="12" fill="#f4c99f" stroke="#d99e7d" stroke-width="3"/>
-      <ellipse cx="58" cy="103" rx="12" ry="7" fill="${blush}" opacity=".55" stroke="none"/><ellipse cx="122" cy="103" rx="12" ry="7" fill="${blush}" opacity=".55" stroke="none"/>
-      <g fill="none" stroke="#49343a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${eyes}${mouth}</g>${tears}
-      ${mood==="sleep" ? '<text x="137" y="37" font-size="17" fill="#9874b8" font-weight="bold">Zz</text>' : ''}
-      ${mood==="sick" ? '<path d="M84 58 Q90 52 96 58" stroke="#d88787" stroke-width="3" fill="none"/>' : ''}
+    const eyeMarkup = mood==="sleep"
+      ? '<path d="M54 84 Q66 93 78 84 M102 84 Q114 93 126 84" fill="none" stroke="#5b4037" stroke-width="4" stroke-linecap="round"/>'
+      : mood==="cry"
+        ? '<path d="M53 82 Q65 73 78 82 M102 82 Q115 73 127 82" fill="none" stroke="#5b4037" stroke-width="4" stroke-linecap="round"/>'
+        : '<ellipse cx="66" cy="82" rx="11" ry="14" fill="#fff"/><ellipse cx="114" cy="82" rx="11" ry="14" fill="#fff"/><ellipse cx="68" cy="83" rx="7" ry="10" fill="#65a85d"/><ellipse cx="112" cy="83" rx="7" ry="10" fill="#65a85d"/><ellipse cx="69" cy="84" rx="3.5" ry="7" fill="#263b2c"/><ellipse cx="111" cy="84" rx="3.5" ry="7" fill="#263b2c"/><circle cx="71" cy="78" r="3" fill="#fff"/><circle cx="113" cy="78" r="3" fill="#fff"/><path d="M53 68 Q66 61 79 69 M101 69 Q114 61 127 68" fill="none" stroke="#8a5940" stroke-width="4" stroke-linecap="round"/>';
+    const mouth = mood==="happy" ? '<path d="M77 113 Q90 132 103 113 Q90 139 77 113" fill="#a94f58" stroke="#a94f58"/>'
+      : mood==="cry" ? '<ellipse cx="90" cy="120" rx="9" ry="12" fill="#9f4d57"/>'
+      : mood==="sleep" ? '<path d="M82 117 Q90 121 98 117" fill="none" stroke="#a65e65" stroke-width="4" stroke-linecap="round"/>'
+      : '<path d="M80 119 Q90 110 100 119" fill="none" stroke="#a65e65" stroke-width="4" stroke-linecap="round"/>';
+    const tears = mood==="cry" ? '<path d="M53 94 Q45 108 53 116 Q62 108 53 94Z M127 94 Q119 108 127 116 Q135 108 127 94Z" fill="#79c9ed"/>' : '';
+    const blush = mood==="sick" ? "#e7a0a0" : "#f39da9";
+    return `<svg class="baby-face" viewBox="0 0 180 180" role="img" aria-label="Bebek yüz ifadesi">
+      <defs><radialGradient id="skin" cx="45%" cy="35%"><stop offset="0" stop-color="#ffe2c5"/><stop offset="1" stop-color="#efb88e"/></radialGradient><linearGradient id="hair" x2="0" y2="1"><stop stop-color="#f6d18a"/><stop offset="1" stop-color="#c58a4e"/></linearGradient></defs>
+      <path d="M35 79 Q20 28 58 29 Q80 3 112 23 Q154 18 146 79 L139 117 Q129 155 90 157 Q51 155 41 117Z" fill="url(#skin)" stroke="#d99e7d" stroke-width="2"/>
+      <path d="M35 72 Q22 22 64 23 Q88 3 111 22 Q151 14 147 74 Q130 48 111 43 Q81 55 35 72Z" fill="url(#hair)"/>
+      <path d="M42 44 Q23 15 49 12 Q66 10 70 30 Q53 28 42 44 M138 44 Q158 15 132 12 Q115 10 110 30 Q127 28 138 44" fill="url(#hair)"/>
+      <path d="M79 22 Q63 5 76 3 Q88 0 91 14 Q102 0 114 7 Q121 18 103 25Z" fill="#f4a8bb" stroke="#df879e" stroke-width="2"/>
+      <circle cx="38" cy="99" r="11" fill="url(#skin)"/><circle cx="142" cy="99" r="11" fill="url(#skin)"/>
+      <ellipse cx="56" cy="106" rx="13" ry="8" fill="${blush}" opacity=".65"/><ellipse cx="124" cy="106" rx="13" ry="8" fill="${blush}" opacity=".65"/>
+      ${eyeMarkup}${mouth}${tears}
+      ${mood==="sleep" ? '<text x="137" y="35" font-size="17" fill="#9874b8" font-weight="bold">Zz</text>' : ""}
+      ${mood==="sick" ? '<path d="M84 58 Q90 52 96 58" stroke="#d88787" stroke-width="3" fill="none"/>' : ""}
     </svg>`;
   }
   function render(){
