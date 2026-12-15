@@ -128,7 +128,8 @@
     $("growth-progress-label").textContent=growth.next
       ? Math.max(0,growth.next.day-days)+" gün sonra: "+growth.next.name
       : "Tüm gelişim aşamalarını tamamladı!";
-    $("coins").textContent=baby.coins||0;\n    renderRoom();renderShop();
+    $("coins").textContent=baby.coins||0;
+    renderRoom();renderShop();
     const birthdayBanner=$("birthday-banner");
     birthdayBanner.classList.toggle("hidden",!birthdayNotice);
     if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
