@@ -29,7 +29,23 @@
   function showGame(){ $("welcome").classList.add("hidden"); $("game").classList.remove("hidden"); }
   function clamp(n){return Math.max(0,Math.min(100,Number(n)||0));}
   function babyFace(mood){
-    return '<img class="baby-face baby-character" src="assets/baby-avatar.webp" alt="Yeşil gözlü, sarı saçlı 3D kız bebek">';
+    const eyes = mood==="sleep"
+      ? '<path d="M54 84 Q66 93 78 84 M102 84 Q114 93 126 84" fill="none" stroke="#5b4037" stroke-width="4" stroke-linecap="round"/>'
+      : '<ellipse cx="66" cy="82" rx="11" ry="14" fill="#fff"/><ellipse cx="114" cy="82" rx="11" ry="14" fill="#fff"/><ellipse cx="68" cy="83" rx="7" ry="10" fill="#65a85d"/><ellipse cx="112" cy="83" rx="7" ry="10" fill="#65a85d"/><ellipse cx="69" cy="84" rx="3.5" ry="7" fill="#263b2c"/><ellipse cx="111" cy="84" rx="3.5" ry="7" fill="#263b2c"/>';
+    const mouth = mood==="happy" ? '<path d="M77 113 Q90 132 103 113" fill="none" stroke="#a94f58" stroke-width="5" stroke-linecap="round"/>'
+      : mood==="cry" ? '<ellipse cx="90" cy="120" rx="9" ry="12" fill="#9f4d57"/>'
+      : '<path d="M80 119 Q90 110 100 119" fill="none" stroke="#a65e65" stroke-width="4" stroke-linecap="round"/>';
+    const tears = mood==="cry" ? '<path d="M53 94 Q45 108 53 116 Q62 108 53 94Z M127 94 Q119 108 127 116 Q135 108 127 94Z" fill="#79c9ed"/>' : '';
+    return `<svg class="baby-face" viewBox="0 0 180 180" role="img" aria-label="Sarı saçlı yeşil gözlü kız bebek">
+      <defs><radialGradient id="skin" cx="45%" cy="35%"><stop offset="0" stop-color="#ffe2c5"/><stop offset="1" stop-color="#efb88e"/></radialGradient><linearGradient id="hair" x2="0" y2="1"><stop stop-color="#f6d18a"/><stop offset="1" stop-color="#c58a4e"/></linearGradient></defs>
+      <path d="M35 79 Q20 28 58 29 Q80 3 112 23 Q154 18 146 79 L139 117 Q129 155 90 157 Q51 155 41 117Z" fill="url(#skin)" stroke="#d99e7d" stroke-width="2"/>
+      <path d="M35 72 Q22 22 64 23 Q88 3 111 22 Q151 14 147 74 Q130 48 111 43 Q81 55 35 72Z" fill="url(#hair)"/>
+      <path d="M42 44 Q23 15 49 12 Q66 10 70 30 Q53 28 42 44 M138 44 Q158 15 132 12 Q115 10 110 30 Q127 28 138 44" fill="url(#hair)"/>
+      <path d="M79 22 Q63 5 76 3 Q88 0 91 14 Q102 0 114 7 Q121 18 103 25Z" fill="#f4a8bb" stroke="#df879e" stroke-width="2"/>
+      <circle cx="38" cy="99" r="11" fill="url(#skin)"/><circle cx="142" cy="99" r="11" fill="url(#skin)"/>
+      <ellipse cx="56" cy="106" rx="13" ry="8" fill="#f39da9" opacity=".65"/><ellipse cx="124" cy="106" rx="13" ry="8" fill="#f39da9" opacity=".65"/>
+      ${eyes}${mouth}${tears}
+    </svg>`;
   }
   function render(){
     if(!baby||!family)return;
