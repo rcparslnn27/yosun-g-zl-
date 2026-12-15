@@ -48,7 +48,7 @@
     birthdayBanner.classList.toggle("hidden",!birthdayNotice);
     if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
     const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık",toilet:"Tuvalet"};
-    Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??80);$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
+    Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??(k==="toilet"?0:80));$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
     $("invite-display").textContent=family.invite_code||"--------";
     $("parent-count").textContent=(family.member_count||1)+" ebeveyn bağlı";
     $("partner-status").textContent=(family.member_count||1)>=2?"♡ İkiniz de aynı bebeğe bağlısınız!":"İkinci ebeveyn bekleniyor…";
@@ -90,7 +90,7 @@
   async function doAction(action){
     const button=document.querySelector('[data-action="'+action+'"]');if(button)button.disabled=true;
     try{const {data,error}=action==="toilet"?await client.rpc("use_baby_toilet"):await client.rpc("apply_baby_action",{p_action:action});if(error)throw error;baby=data.baby;memories=data.memories||memories;family.member_count=data.member_count||family.member_count;render();$("action-message").textContent=data.message||"Bebeğiniz mutlu! ♡";if(soundOn)beep();toast(actionNames[action]+" tamamlandı · +"+(data.coins_earned||0)+" yıldız");}
-    catch(e){toast(e.message||"İşlem yapılamadı.");}finally{if(button)button.disabled=false;}
+    catch(e){console.error("Bakım işlemi hatası:",e);toast((action==="toilet"?"Bez değişimi yapılamadı: ":"İşlem yapılamadı: ")+(e.message||"Bilinmeyen hata"));}finally{if(button)button.disabled=false;}
   }
   function beep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.start();o.stop(c.currentTime+.12);}catch(_){}}
   $("create-family").addEventListener("click",createFamily);$("join-family").addEventListener("click",joinFamily);
