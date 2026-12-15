@@ -71,3 +71,38 @@
 .shop-btn{width:100%;border:0;border-radius:9px;padding:8px 5px;background:#f8e6ec;color:#bd7188;font-size:9px;font-weight:800;cursor:pointer}
 .shop-btn:disabled{background:#edf5ef;color:#79a58a;cursor:default}
 @media(max-width:760px){.room-shop-grid{grid-template-columns:1fr}.shop-items{grid-template-columns:repeat(2,minmax(0,1fr))}.room-card,.shop-card{padding:17px}}
+
+/* Minik Aile — kalıcı çocuk odası sahnesi */
+.baby-card{background:#fffafc}
+.nursery-room{height:clamp(330px,42vw,440px);min-height:330px;isolation:isolate;display:block;overflow:hidden;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#f7dce8 0%,#fbe9ed 58%,#d9b18d 58%,#c89569 100%)}
+.nursery-wall{position:absolute;inset:0 0 38% 0;background:linear-gradient(135deg,#f8dce7,#fff0e6 55%,#f4dce8)}
+.nursery-wall:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff9 1.5px,transparent 1.5px);background-size:28px 28px;opacity:.5}
+.nursery-window{position:absolute;top:24px;left:8%;width:31%;height:35%;border:9px solid #fff9;border-radius:9px;background:linear-gradient(#8dd7ee,#c9f0f4 70%,#a6d9b1);box-shadow:0 5px 14px #a66c8240;z-index:1}
+.nursery-window:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:7px;background:#fff9}
+.nursery-window:after{content:"";position:absolute;left:0;right:0;top:48%;height:7px;background:#fff9}
+.nursery-window span{position:absolute;right:10px;top:7px;font-size:24px}
+.nursery-shelf{position:absolute;right:7%;top:20%;z-index:1;width:27%;height:12%;border-bottom:8px solid #c88d78;display:flex;align-items:end;justify-content:space-around;font-size:clamp(22px,4vw,34px)}
+.nursery-lamp{position:absolute;right:7%;top:5%;font-size:28px;z-index:1}
+.nursery-plant{position:absolute;right:8%;bottom:30%;font-size:35px;z-index:2}
+.nursery-floor{position:absolute;bottom:0;left:0;right:0;height:40%;background:repeating-linear-gradient(90deg,#d6a477 0 70px,#c99365 71px 74px);border-top:8px solid #fff2}
+.nursery-rug{position:absolute;z-index:1;bottom:7%;left:24%;width:54%;height:22%;border-radius:50%;background:radial-gradient(ellipse,#f8d8df 0 55%,#e9a9bc 57% 67%,#f6d9df 69%);box-shadow:0 8px 12px #8b5d4933}
+.nursery-crib{position:absolute;z-index:2;left:2%;bottom:18%;width:25%;height:27%;border:8px solid #f7e9dc;border-bottom:13px solid #e5c6a7;border-radius:14px 14px 7px 7px;background:#fff9;box-shadow:0 7px 12px #805c4930}
+.nursery-crib:before,.nursery-crib:after{content:"";position:absolute;top:0;bottom:0;width:5px;background:#e7c9ad;left:28%}
+.nursery-crib:after{left:65%}
+.nursery-crib span{position:absolute;z-index:1;top:8px;left:42%;color:#d98da4}
+.baby-avatar{position:absolute!important;z-index:4!important;left:50%;bottom:15%;transform:translateX(-50%);width:clamp(145px,24vw,205px)!important;height:clamp(145px,24vw,205px)!important;min-width:0!important;min-height:0!important;border:7px solid #fff9;background:radial-gradient(circle at 35% 25%,#fff,#fce7ed 70%);box-shadow:0 12px 28px #8f627544;cursor:pointer;touch-action:manipulation;transition:filter .2s}
+.baby-avatar:active{filter:brightness(1.08)}
+.baby-avatar .baby-face{width:100%;height:100%;object-fit:contain}
+.baby-avatar.baby-tap{animation:baby-tap .55s ease}
+@keyframes baby-tap{0%,100%{translate:0 0}35%{translate:0 -13px;rotate:-5deg}70%{translate:0 2px;rotate:4deg}}
+.baby-outfit{display:none;position:absolute;z-index:5;left:50%;bottom:13%;transform:translateX(-50%);font-size:36px;pointer-events:none;filter:drop-shadow(0 2px 2px #fff)}
+.baby-outfit.has-outfit{display:block}
+.nursery-props{position:absolute;inset:0;z-index:3;pointer-events:none}
+.room-prop{position:absolute;filter:drop-shadow(0 3px 3px #77564a35)}
+.room-bed{left:5%;bottom:17%;font-size:36px}
+.room-toy{right:22%;bottom:14%;font-size:35px}
+.room-decor{right:8%;top:37%;font-size:34px}
+.room-tap-hint{position:absolute;z-index:6;bottom:8px;left:50%;transform:translateX(-50%);padding:6px 11px;border-radius:20px;background:#fffC;color:#a66f83;font-size:10px;font-weight:800;white-space:nowrap}
+.nursery-room .mood-bubble{bottom:52%;z-index:7}
+.nursery-scene{min-height:120px}
+@media(max-width:560px){.nursery-room{height:350px;min-height:350px}.baby-avatar{width:158px!important;height:158px!important;bottom:15%}.nursery-window{height:31%}.nursery-shelf{top:19%}.nursery-room .mood-bubble{bottom:53%;font-size:10px}.room-tap-hint{bottom:7px}}
