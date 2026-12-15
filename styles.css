@@ -106,3 +106,12 @@
 .nursery-room .mood-bubble{bottom:52%;z-index:7}
 .nursery-scene{min-height:120px}
 @media(max-width:560px){.nursery-room{height:350px;min-height:350px}.baby-avatar{width:158px!important;height:158px!important;bottom:15%}.nursery-window{height:31%}.nursery-shelf{top:19%}.nursery-room .mood-bubble{bottom:53%;font-size:10px}.room-tap-hint{bottom:7px}}
+
+/* Babylon.js 3D nursery viewport */
+.nursery-room{height:clamp(390px,48vw,540px);min-height:390px;background:#ead8dc!important;position:relative;overflow:hidden}
+#nursery-3d{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:pan-y}
+.nursery-room .nursery-wall,.nursery-room .nursery-window,.nursery-room .nursery-shelf,.nursery-room .nursery-lamp,.nursery-room .nursery-plant,.nursery-room .nursery-floor,.nursery-room .nursery-rug,.nursery-room .nursery-crib,.nursery-room .nursery-props,.nursery-room .baby-outfit{display:none!important}
+.nursery-room .baby-avatar-fallback{display:none!important}
+.nursery-room .mood-bubble{z-index:8;top:14px;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.nursery-room .room-tap-hint{z-index:8;bottom:10px;background:#fffE}
+@media(max-width:560px){.nursery-room{height:430px;min-height:430px}.nursery-room .mood-bubble{top:12px}}
