@@ -3,9 +3,10 @@
  const canvas=document.getElementById("nursery-3d"); if(!canvas||!window.BABYLON)return;
  const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true});
  const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.91,.84,.86,1);
- const camera=new BABYLON.ArcRotateCamera("roomCamera",-Math.PI/2.15,1.16,8.8,new BABYLON.Vector3(0,1.35,0),scene);
+ const camera=new BABYLON.ArcRotateCamera("roomCamera",-Math.PI/2,1.28,7.2,new BABYLON.Vector3(0,1.25,0),scene);
  // Sabit kadraj: kamera kullanıcı girdisi almaz; yalnızca sahnedeki bebek etkileşimlidir.
- camera.inputs.clear();camera.lowerRadiusLimit=8.8;camera.upperRadiusLimit=8.8;camera.lowerBetaLimit=1.16;camera.upperBetaLimit=1.16;
+ camera.inputs.clear();camera.lowerRadiusLimit=7.2;camera.upperRadiusLimit=7.2;camera.lowerBetaLimit=1.28;camera.upperBetaLimit=1.28;camera.fov=.82;camera.minZ=.05;camera.maxZ=100;
+ camera.position=new BABYLON.Vector3(0,5.8,4.4);camera.setTarget(new BABYLON.Vector3(0,1.25,0));
  const hemi=new BABYLON.HemisphericLight("softLight",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.95;
  const key=new BABYLON.DirectionalLight("windowLight",new BABYLON.Vector3(-.6,-1,-.4),scene);key.position=new BABYLON.Vector3(-4,7,5);key.intensity=1.05;
  const mat=(name,color,rough=.85)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m};
