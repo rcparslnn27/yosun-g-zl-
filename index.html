@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff4f5">
   <meta name="description" content="İki kişilik sevimli bebek büyütme simülasyonu.">
   <title>Minik Aile — Birlikte büyütelim</title>
-  <link rel="stylesheet" href="styles.css?v=3d-baby-v1">
+  <link rel="stylesheet" href="styles.css?v=room-shop-v1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -60,6 +60,17 @@
           <section class="family-card panel"><div class="section-title"><div><span class="eyebrow">BİZİM AİLEMİZ</span><h2>Birlikte oynayın</h2></div>♡</div><p>Bu kodu sevgilinle paylaş, aynı bebeğe iki telefondan bakın.</p><div class="invite-box"><code id="invite-display">••••••••</code><button id="copy-invite" class="copy-btn" type="button">Kopyala</button></div><div id="partner-status" class="partner-status">İkinci ebeveyn bekleniyor…</div></section>
         </aside>
       </div>
+      <section class="room-shop-grid">
+        <section class="room-card panel">
+          <div class="section-title"><div><span class="eyebrow">MİNİK DÜNYAMIZ</span><h2>Bebek odası</h2></div><span class="memory-icon">🏡</span></div>
+          <div class="nursery-scene"><div class="nursery-window">☀️</div><div class="nursery-cloud">☁️</div><div id="room-items" class="room-items"></div></div>
+          <p class="room-hint">Mağazadan aldığın eşyaları buraya yerleştir. ♡</p>
+        </section>
+        <section class="shop-card panel">
+          <div class="section-title"><div><span class="eyebrow">YILDIZLARINI HARCAMAYA HAZIR MISIN?</span><h2>Minik mağaza</h2></div><span class="memory-icon">🛍️</span></div>
+          <div id="shop-items" class="shop-items"></div>
+        </section>
+      </section>
       <section class="memories panel"><div class="section-title"><div><span class="eyebrow">KÜÇÜK MUTLULUKLAR</span><h2>Anı defterimiz</h2></div><span class="memory-icon">📖</span></div><div id="memories-list" class="memories-list"><div class="empty-memory">İlk anınız burada yer alacak. Bebeğinizle ilgilenmeye başlayın! ✨</div></div></section>
       <button id="leave-family" class="leave-btn" type="button">Bu cihazdan çıkış yap</button>
     </section>
@@ -67,6 +78,6 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
-  <script src="app.js?v=avatar-recovery-2"></script>
+  <script src="app.js?v=room-shop-v1"></script>
 </body>
 </html>
