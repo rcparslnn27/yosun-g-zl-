@@ -153,3 +153,23 @@ exception when duplicate_object then null; end $;
 do $ begin
   alter publication supabase_realtime add table public.baby_memories;
 exception when duplicate_object then null; end $;
+
+
+-- Remove a placed item without deleting it from the family's inventory.
+create or replace function public.remove_baby_item(p_category text)
+returns jsonb language plpgsql security definer set search_path=public,auth as $$
+declare v_family uuid; v_baby public.babies; v_item jsonb;
+begin
+  if auth.uid() is null then raise exception 'Oturum bulunamadı.'; end if;
+  if p_category not in ('toy','bed','clothes','decor') then raise exception 'Geçersiz oda bölümü.'; end if;
+  select family_id into v_family from public.baby_members where user_id=auth.uid();
+  if v_family is null then raise exception 'Önce aileye katılın.'; end if;
+  select * into v_baby from public.babies where family_id=v_family for update;
+  if not found then raise exception 'Bebek bulunamadı.'; end if;
+  v_item := v_baby.room_items->p_category;
+  if v_item is null then raise exception 'Bu bölüm zaten boş.'; end if;
+  update public.babies set room_items=room_items-p_category,updated_at=now() where id=v_baby.id returning * into v_baby;
+  return jsonb_build_object('baby',to_jsonb(v_baby),'message','Eşya envanterinizde kaldı.');
+end; $$;
+revoke all on function public.remove_baby_item(text) from public;
+grant execute on function public.remove_baby_item(text) to authenticated;
