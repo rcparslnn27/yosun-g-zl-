@@ -110,6 +110,23 @@
   $("copy-invite").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(family.invite_code);toast("Davet kodu kopyalandı!");}catch(_){toast("Kod: "+family.invite_code);}});
   $("leave-family").addEventListener("click",async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();family=null;baby=null;memories=[];showWelcome();setConnection(false,"Çıkış yapıldı");});
   $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;$("sound-toggle").textContent=soundOn?"♫":"♪";toast(soundOn?"Ses açıldı":"Ses kapatıldı");});
+  const moodSamples=[
+    {icon:"😭",message:"Acıktım, beni besler misin?"},
+    {icon:"😴",message:"Uykum geldi, beni uyutur musun?"},
+    {icon:"🫧",message:"Biraz temizlenmek istiyorum."},
+    {icon:"😟",message:"Biraz oyun oynayalım mı?"},
+    {icon:"🥺",message:"Bezimi değiştirebilir misin?"},
+    {icon:"🤒",message:"Bir sağlık kontrolüne ihtiyacım var."},
+    {icon:"😊",message:"Çok mutluyum!"}
+  ];
+  let moodSampleIndex=0;
+  $("mood-preview").addEventListener("click",()=>{
+    const sample=moodSamples[moodSampleIndex];
+    $("mood-bubble").textContent=sample.icon+" "+sample.message;
+    $("mood-bubble").dataset.preview="true";
+    moodSampleIndex=(moodSampleIndex+1)%moodSamples.length;
+    $("mood-preview").textContent=moodSampleIndex===0?"↻ Tepkileri tekrar dene":"♡ Sonraki tepkiyi gör";
+  });
   if(refreshTimer)clearInterval(refreshTimer);
   refreshTimer=setInterval(()=>{if(!document.hidden)refreshFamily();},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&family)refreshFamily();});
