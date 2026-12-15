@@ -4,7 +4,8 @@
  const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true});
  const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.91,.84,.86,1);
  const camera=new BABYLON.ArcRotateCamera("roomCamera",-Math.PI/2.15,1.16,8.8,new BABYLON.Vector3(0,1.35,0),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=7;camera.upperRadiusLimit=10;camera.lowerBetaLimit=.9;camera.upperBetaLimit=1.35;camera.wheelPrecision=70;camera.panningSensibility=0;
+ // Sabit kadraj: kamera kullanıcı girdisi almaz; yalnızca sahnedeki bebek etkileşimlidir.
+ camera.inputs.clear();camera.lowerRadiusLimit=8.8;camera.upperRadiusLimit=8.8;camera.lowerBetaLimit=1.16;camera.upperBetaLimit=1.16;
  const hemi=new BABYLON.HemisphericLight("softLight",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.95;
  const key=new BABYLON.DirectionalLight("windowLight",new BABYLON.Vector3(-.6,-1,-.4),scene);key.position=new BABYLON.Vector3(-4,7,5);key.intensity=1.05;
  const mat=(name,color,rough=.85)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m};
@@ -46,9 +47,9 @@
  for(const x of [-.32,.32]){const foot=sphere("baby foot",.42,x,.28,.35,skin);foot.parent=baby;}
  // small interaction response
  const meshes=scene.meshes.filter(m=>m.name.startsWith("baby ")||["baby face","hair cap","pink bow"].includes(m.name));
- let tap=0;scene.onPointerObservable.add(info=>{if(info.type===BABYLON.PointerEventTypes.POINTERPICK&&info.pickInfo?.hit){const picked=info.pickInfo.pickedMesh;if(picked&&picked.isDescendantOf(baby)){tap++;baby.rotation.y+=(tap%2?-.22:.44);baby.position.y=.1;const start=performance.now();const animate=()=>{const t=(performance.now()-start)/520;if(t>=1){baby.position.y=.1;baby.rotation.y=0;return;}baby.position.y=.1+Math.sin(t*Math.PI)*.32;requestAnimationFrame(animate)};animate();const bubble=document.getElementById("mood-bubble");if(bubble)bubble.textContent=["Hihihi! 💗","Bana mı dokundun? 🥰","Çok mutluyum! ✨"][tap%3];}}});
+ let tap=0,tapStarted=0;scene.onPointerObservable.add(info=>{if(info.type===BABYLON.PointerEventTypes.POINTERPICK&&info.pickInfo?.hit){const picked=info.pickInfo.pickedMesh;if(picked&&picked.isDescendantOf(baby)){tap++;tapStarted=performance.now();const bubble=document.getElementById("mood-bubble");if(bubble)bubble.textContent=["Hihihi! 💗","Bana mı dokundun? 🥰","Çok mutluyum! ✨"][tap%3];}}});
  let blinkAt=performance.now()+2600;
- scene.registerBeforeRender(()=>{const t=performance.now();baby.rotation.z=Math.sin(t*.0012)*.018;baby.position.y=.1+Math.sin(t*.0017)*.025;if(t>blinkAt){const eyes=scene.meshes.filter(m=>m.name==="eye white");eyes.forEach(e=>{e.scaling.y=.15});setTimeout(()=>eyes.forEach(e=>e.scaling.y=1.25),130);blinkAt=t+2600+Math.random()*2200;}});
+ scene.registerBeforeRender(()=>{const t=performance.now();const tapProgress=Math.min(1,(t-tapStarted)/520);const tapBounce=tapStarted&&tapProgress<1?Math.sin(tapProgress*Math.PI)*.3:0;baby.rotation.z=Math.sin(t*.0012)*.018;baby.rotation.y=tapStarted&&tapProgress<1?Math.sin(tapProgress*Math.PI)*.18:0;baby.position.y=.1+Math.sin(t*.0017)*.025+tapBounce;if(t>blinkAt){const eyes=scene.meshes.filter(m=>m.name==="eye white");eyes.forEach(e=>{e.scaling.y=.15});setTimeout(()=>eyes.forEach(e=>e.scaling.y=1.25),130);blinkAt=t+2600+Math.random()*2200;}});
  engine.runRenderLoop(()=>scene.render());window.addEventListener("resize",()=>engine.resize());
  window.MINIK_AILE_3D={scene,engine,baby};
 })();
