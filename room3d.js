@@ -1,56 +1,122 @@
-/* Minik Aile — Babylon.js 3D nursery prototype */
+/* Minik Aile — fixed-camera 3D nursery, live room state and baby reactions */
 (()=>{"use strict";
- const canvas=document.getElementById("nursery-3d"); if(!canvas||!window.BABYLON)return;
- const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true});
- const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.91,.84,.86,1);
- const camera=new BABYLON.ArcRotateCamera("roomCamera",-Math.PI/2,1.28,7.2,new BABYLON.Vector3(0,1.25,0),scene);
- // Sabit kadraj: kamera kullanıcı girdisi almaz; yalnızca sahnedeki bebek etkileşimlidir.
- camera.inputs.clear();camera.lowerRadiusLimit=7.2;camera.upperRadiusLimit=7.2;camera.lowerBetaLimit=1.28;camera.upperBetaLimit=1.28;camera.fov=.82;camera.minZ=.05;camera.maxZ=100;
- camera.position=new BABYLON.Vector3(0,5.8,4.4);camera.setTarget(new BABYLON.Vector3(0,1.25,0));
- const hemi=new BABYLON.HemisphericLight("softLight",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.95;
- const key=new BABYLON.DirectionalLight("windowLight",new BABYLON.Vector3(-.6,-1,-.4),scene);key.position=new BABYLON.Vector3(-4,7,5);key.intensity=1.05;
- const mat=(name,color,rough=.85)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m};
- const wall=mat("warm blush","#f4dce0"),side=mat("side wall","#edcfd7"),floor=mat("oak floor","#c89572"),cream=mat("ivory","#fff0df"),pink=mat("rose","#d994a6"),wood=mat("wood","#b98265"),white=mat("white","#fff9f3"),green=mat("plant green","#7a9e78"),skin=mat("baby skin","#f4c7a8"),hair=mat("honey hair","#bd854c"),dress=mat("baby pink outfit","#e58ca7"),eye=mat("eyes","#4e7654");
- const box=(name,w,h,d,x,y,z,material)=>{const m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=material;return m};
- box("back wall",10,5,.18,0,2.5,-2.3,wall);box("left wall",.18,5,4.7,-5,2.5,0,side);box("floor",10,.18,5,0,-.08,0,floor);
- // window with trim and daylight panes
- box("window frame",2.25,2.35,.12,-3.05,3.05,-2.17,white);box("window glass",2.02,2.12,.05,-3.05,3.05,-2.08,mat("sky glass","#a8d7e4",.3));
- box("window cross",.07,2.1,.08,-3.05,3.05,-2,white);box("window crossbar",2.05,.07,.08,-3.05,3.05,-2,white);
- // wall art and floating shelf
- box("picture frame",1.05,1.15,.09,2.9,3.55,-2.16,cream);box("picture art",.83,.92,.04,2.9,3.55,-2.08,pink);
- box("shelf",2.5,.12,.42,2.65,2.5,-1.95,wood);
- // rug
- const rug=BABYLON.MeshBuilder.CreateCylinder("round rug",{diameter:4.4,height:.07,tessellation:64},scene);rug.position.set(0,.04,.2);rug.scaling.z=.68;rug.material=mat("rug","#f2cbd4");
- // crib left
- box("crib mattress",1.8,.2,1.25,-3.2,.45,.1,cream);box("crib head",1.9,.85,.12,-3.2,.82,-.55,pink);box("crib foot",1.9,.85,.12,-3.2,.82,.75,pink);
- for(let i=0;i<6;i++)box("crib rail "+i,.07,.85,.1,-4.05+i*.34,.82,.12,white);
- // wardrobe right
- box("wardrobe",1.45,2.65,.85,3.75,1.32,-.95,cream);box("wardrobe door",.64,2.35,.06,3.38,1.32,-.49,white);box("wardrobe door",.64,2.35,.06,4.08,1.32,-.49,white);
- // teddy on shelf
- const sphere=(n,d,x,y,z,m)=>{const o=BABYLON.MeshBuilder.CreateSphere(n,{diameter:d,segments:24},scene);o.position.set(x,y,z);o.material=m;return o};
- sphere("teddy head",.48,2.1,2.9,-1.7,wood);sphere("teddy body",.58,2.1,2.48,-1.7,wood);sphere("teddy ear",.2,1.9,3.1,-1.7,wood);sphere("teddy ear",.2,2.3,3.1,-1.7,wood);
- // potted plant
- const pot=BABYLON.MeshBuilder.CreateCylinder("plant pot",{height:.48,diameterTop:.55,diameterBottom:.38},scene);pot.position.set(4.25,.3,.4);pot.material=pink;
- for(let i=0;i<5;i++){const leaf=BABYLON.MeshBuilder.CreateSphere("leaf",{diameter:.55},scene);leaf.scaling.set(.55,1.5,.4);leaf.position.set(4.25+Math.cos(i*1.25)*.25,.9+Math.sin(i)*.12,.4+Math.sin(i*1.25)*.18);leaf.material=green;}
- // stylized 3D baby seated on rug: rounded body, head, ears, hair, bow, eyes and limbs
- const baby=new BABYLON.TransformNode("baby character",scene);baby.position.set(.15,.1,.15);
- const part=(mesh,x,y,z)=>{mesh.parent=baby;mesh.position.set(x,y,z);return mesh};
- const body=BABYLON.MeshBuilder.CreateSphere("baby body",{diameter:1,segments:32},scene);body.scaling.set(.82,.92,.62);part(body,0,.78,0);body.material=dress;
- const head=sphere("baby face",1.38,0,1.92,0,skin);head.parent=baby;head.position.set(0,1.92,0);
- for(const x of [-.68,.68]){const ear=sphere("ear",.3,x,1.9,0,skin);ear.parent=baby;const eyeWhite=sphere("eye white",.19,x*.48,2.02,.59,white);eyeWhite.parent=baby;eyeWhite.scaling.set(.8,1.25,.35);const iris=sphere("green iris",.115,x*.48,2.02,.66,eye);iris.parent=baby;iris.scaling.set(.8,1.15,.3);const pupil=sphere("pupil",.055,x*.48,2.02,.69,mat("pupil","#24342b"));pupil.parent=baby;}
- const fringe=sphere("hair cap",1.42,0,2.35,-.04,hair);fringe.parent=baby;fringe.scaling.set(1,.42,.8);
- for(let i=0;i<3;i++){const curl=sphere("hair curl",.34,-.38+i*.38,2.52,.2,hair);curl.parent=baby;}
- const bow=sphere("pink bow",.28,.18,2.66,.15,pink);bow.parent=baby;bow.scaling.set(1,.65,.4);
- const mouth=BABYLON.MeshBuilder.CreateTorus("smile",{diameter:.22,thickness:.035,tessellation:24},scene);mouth.parent=baby;mouth.position.set(0,1.68,.64);mouth.scaling.set(1,.45,.25);mouth.material=mat("mouth","#a85d66");
- for(const x of [-.32,.32]){const blush=sphere("cheek",.2,x,1.78,.55,pink);blush.parent=baby;blush.scaling.set(1,.5,.2);}
- // tiny hands and feet
- for(const x of [-.57,.57]){const arm=BABYLON.MeshBuilder.CreateCapsule("arm",{height:.85,radius:.16},scene);arm.parent=baby;arm.position.set(x,.92,.03);arm.rotation.z=x<0?-.7:.7;arm.material=skin;const hand=sphere("hand",.25,x*1.35,.55,.1,skin);hand.parent=baby;}
- for(const x of [-.32,.32]){const foot=sphere("baby foot",.42,x,.28,.35,skin);foot.parent=baby;}
- // small interaction response
- const meshes=scene.meshes.filter(m=>m.name.startsWith("baby ")||["baby face","hair cap","pink bow"].includes(m.name));
- let tap=0,tapStarted=0;scene.onPointerObservable.add(info=>{if(info.type===BABYLON.PointerEventTypes.POINTERPICK&&info.pickInfo?.hit){const picked=info.pickInfo.pickedMesh;if(picked&&picked.isDescendantOf(baby)){tap++;tapStarted=performance.now();const bubble=document.getElementById("mood-bubble");if(bubble)bubble.textContent=["Hihihi! 💗","Bana mı dokundun? 🥰","Çok mutluyum! ✨"][tap%3];}}});
- let blinkAt=performance.now()+2600;
- scene.registerBeforeRender(()=>{const t=performance.now();const tapProgress=Math.min(1,(t-tapStarted)/520);const tapBounce=tapStarted&&tapProgress<1?Math.sin(tapProgress*Math.PI)*.3:0;baby.rotation.z=Math.sin(t*.0012)*.018;baby.rotation.y=tapStarted&&tapProgress<1?Math.sin(tapProgress*Math.PI)*.18:0;baby.position.y=.1+Math.sin(t*.0017)*.025+tapBounce;if(t>blinkAt){const eyes=scene.meshes.filter(m=>m.name==="eye white");eyes.forEach(e=>{e.scaling.y=.15});setTimeout(()=>eyes.forEach(e=>e.scaling.y=1.25),130);blinkAt=t+2600+Math.random()*2200;}});
- engine.runRenderLoop(()=>scene.render());window.addEventListener("resize",()=>engine.resize());
- window.MINIK_AILE_3D={scene,engine,baby};
+ const canvas=document.getElementById("nursery-3d");
+ if(!canvas||!window.BABYLON){if(canvas){const hint=document.createElement("div");hint.className="scene-fallback";hint.textContent="3D oda yüklenemedi. Sayfayı yenileyin.";canvas.parentNode.append(hint);}return;}
+ const B=window.BABYLON,engine=new B.Engine(canvas,true,{antialias:true,stencil:true,preserveDrawingBuffer:false, adaptToDeviceRatio:true});
+ const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.96,.91,.92,1);
+ // Camera is deliberately placed on the open/front side of the room. No user camera input.
+ const camera=new B.ArcRotateCamera("fixedNurseryCamera",Math.PI/2,1.18,9.6,new B.Vector3(0,1.45,0),scene);
+ camera.inputs.clear();camera.lowerRadiusLimit=camera.upperRadiusLimit=9.6;camera.lowerAlphaLimit=camera.upperAlphaLimit=Math.PI/2;
+ camera.lowerBetaLimit=camera.upperBetaLimit=1.18;camera.fov=.78;camera.minZ=.1;camera.maxZ=100;camera.attachControl(canvas,false);
+ const hemi=new B.HemisphericLight("softAmbient",new B.Vector3(0,1,0),scene);hemi.intensity=.9;
+ const key=new B.DirectionalLight("warmWindowLight",new B.Vector3(-.45,-1,-.55),scene);key.position=new B.Vector3(-4,8,6);key.intensity=1.15;
+ const fill=new B.PointLight("warmLamp",new B.Vector3(3,3,1),scene);fill.intensity=.35;fill.diffuse=new B.Color3(1,.77,.68);
+ const material=(name,color,rough=.82)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);m.specularColor=new B.Color3(.12,.12,.12);m.roughness=rough;return m;};
+ const M={
+  wall:material("wall","#f4dce2"),side:material("side wall","#eacbd5"),floor:material("warm oak","#c99570"),
+  ivory:material("ivory","#fff4e8"),wood:material("honey wood","#b98163"),pink:material("soft pink","#e5a0b3"),
+  rose:material("deep rose","#cf8198"),rug:material("rose rug","#e9bdca"),skin:material("baby skin","#f4c6a7"),
+  hair:material("honey hair","#c68c4e"),dress:material("pink dress","#df8da8"),green:material("leaf green","#789b76"),
+  glass:material("window glass","#a8d9e9",.25),white:material("eye white","#fffdf9"),iris:material("green eyes","#4c865d"),
+  pupil:material("pupil","#24332b"),dark:material("smile","#9d5663"),gold:material("gold","#e6bd75")
+ };
+ const box=(name,w,h,d,x,y,z,mat,parent=null)=>{const o=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=mat;if(parent)o.parent=parent;return o;};
+ const ball=(name,diam,x,y,z,mat,parent=null)=>{const o=B.MeshBuilder.CreateSphere(name,{diameter:diam,segments:24},scene);o.position.set(x,y,z);o.material=mat;if(parent)o.parent=parent;return o;};
+ // Room shell: open front, warm wall and floor.
+ box("back wall",10,5.4,.18,0,2.7,-2.5,M.wall);box("left return wall",.18,5.4,5,-5,2.7,0,M.side);box("right return wall",.18,5.4,5,5,2.7,0,M.side);
+ box("wood floor",10,.16,5.2,0,-.08,0,M.floor);
+ for(let i=0;i<9;i++)box("floor plank seam",.012,.008,5.1,-4.4+i*1.1,.006,0,material("plank seam "+i,"#b98361"));
+ // Window, curtains and sun.
+ box("window frame",2.15,2.25,.12,-3.25,3.25,-2.36,M.ivory);box("window pane",1.9,2,.04,-3.25,3.25,-2.27,M.glass);
+ box("window mullion",.07,2,.07,-3.25,3.25,-2.21,M.ivory);box("window crossbar",1.9,.07,.07,-3.25,3.25,-2.21,M.ivory);
+ box("left curtain",.38,2.5,.16,-4.5,3.15,-2.2,M.pink);box("right curtain",.38,2.5,.16,-2,3.15,-2.2,M.pink);
+ ball("sun outside",.42,-3.75,3.85,-2.1,M.gold);
+ // Wall pictures and shelf.
+ box("picture frame",.95,1.05,.1,1.8,3.65,-2.34,M.ivory);box("picture canvas",.76,.85,.04,1.8,3.65,-2.27,M.pink);
+ ball("picture flower center",.15,1.8,3.7,-2.23,M.gold);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ball("picture petal",.18,1.8+Math.cos(a)*.23,3.7+Math.sin(a)*.23,-2.22,M.ivory);}
+ box("wall shelf",2.7,.13,.48,3.25,2.55,-2.05,M.wood);
+ // Rug with soft border.
+ const rug=B.MeshBuilder.CreateCylinder("oval nursery rug",{diameter:4.7,height:.07,tessellation:64},scene);rug.position.set(.1,.03,.15);rug.scaling.z=.67;rug.material=M.rug;
+ const rugInner=B.MeshBuilder.CreateCylinder("rug inner",{diameter:3.9,height:.075,tessellation:64},scene);rugInner.position.set(.1,.07,.15);rugInner.scaling.z=.67;rugInner.material=M.ivory;
+ // Crib left.
+ box("crib mattress",1.75,.18,1.35,-3.25,.43,.2,M.ivory);box("crib headboard",1.9,.85,.13,-3.25,.82,-.5,M.pink);box("crib footboard",1.9,.85,.13,-3.25,.82,.9,M.pink);
+ for(let i=0;i<7;i++)box("crib rail "+i,.055,.75,.08,-4.05+i*.27,.82,.15,M.ivory);
+ // Wardrobe and handles.
+ box("wardrobe body",1.35,2.5,.75,4,1.25,-1.15,M.ivory);box("wardrobe left door",.62,2.28,.05,3.66,1.25,-.75,M.pink);box("wardrobe right door",.62,2.28,.05,4.34,1.25,-.75,M.pink);
+ ball("wardrobe knob left",.07,3.91,1.25,-.68,M.gold);ball("wardrobe knob right",.07,4.08,1.25,-.68,M.gold);
+ // Teddy bear on shelf.
+ ball("teddy body",.48,2.7,2.9,-1.8,M.wood);ball("teddy head",.4,2.7,3.28,-1.8,M.wood);ball("teddy ear left",.17,2.48,3.48,-1.8,M.wood);ball("teddy ear right",.17,2.92,3.48,-1.8,M.wood);
+ ball("teddy muzzle",.15,2.7,3.2,-1.57,M.ivory);ball("teddy nose",.07,2.7,3.23,-1.48,M.dark);
+ // Plant on right floor.
+ const pot=B.MeshBuilder.CreateCylinder("flower pot",{height:.48,diameterTop:.5,diameterBottom:.34},scene);pot.position.set(4.25,.28,.5);pot.material=M.pink;
+ for(let i=0;i<6;i++){const leaf=ball("plant leaf",.38,4.25+Math.cos(i)*.22,.78+Math.sin(i*.8)*.16,.5+Math.sin(i)*.14,M.green);leaf.scaling.set(.55,1.35,.42);}
+ // Baby character parent node, facing the open front/camera.
+ const baby=new B.TransformNode("baby character",scene);baby.position.set(.05,.08,.48);
+ const part=(o,x,y,z)=>{o.parent=baby;o.position.set(x,y,z);return o;};
+ const body=part(ball("baby torso",1,0,.83,0,M.dress),0,.83,0);body.scaling.set(.84,1.05,.66);
+ const head=part(ball("baby head",1.42,0,1.92,0,M.skin),0,1.98,0);head.scaling.set(1,.98,.86);
+ for(const x of [-.69,.69])part(ball("baby ear",.28,x,1.96,0,M.skin),x,1.96,0);
+ // eyes sit on the front (+Z) side
+ const eyeParts=[];
+ for(const x of [-.34,.34]){
+  const ew=part(ball("eye white",.22,x,2.04,.59,M.white),x,2.04,.59);ew.scaling.set(.85,1.2,.38);eyeParts.push(ew);
+  const ir=part(ball("green iris",.13,x,2.04,.68,M.iris),x,2.04,.68);ir.scaling.set(.8,1.15,.35);
+  part(ball("pupil",.065,x,2.04,.72,M.pupil),x,2.04,.72);
+  part(ball("eye glint",.035,x-.025,2.09,.75,M.white),x-.025,2.09,.75);
+ }
+ const hairCap=part(ball("hair cap",1.46,0,2.4,-.05,M.hair),0,2.4,-.05);hairCap.scaling.set(1,.42,.84);
+ for(let i=0;i<4;i++)part(ball("hair fringe",.29,-.42+i*.28,2.48,.35,M.hair),-.42+i*.28,2.48,.35);
+ // pink bow with two loops and a knot
+ const bowL=part(ball("bow left",.3,-.17,2.7,.28,M.pink),-.17,2.7,.28);bowL.scaling.set(1,.7,.4);
+ const bowR=part(ball("bow right",.3,.17,2.7,.28,M.pink),.17,2.7,.28);bowR.scaling.set(1,.7,.4);
+ part(ball("bow knot",.13,0,2.7,.35,M.rose),0,2.7,.35);
+ // cheeks and mouth.
+ for(const x of [-.52,.52]){const c=part(ball("baby cheek",.2,x,1.78,.58,M.pink),x,1.78,.58);c.scaling.set(1,.55,.25);}
+ const mouth=part(B.MeshBuilder.CreateTorus("baby smile",{diameter:.22,thickness:.035,tessellation:24},scene),0,1.68,.67);mouth.scaling.set(1,.5,.3);mouth.material=M.dark;
+ // Arms, hands and feet.
+ const arms=[];
+ for(const x of [-.62,.62]){const arm=part(B.MeshBuilder.CreateCapsule("baby arm",{height:.78,radius:.14},scene),x,.95,.02);arm.rotation.z=x<0?-.55:.55;arm.material=M.skin;arms.push(arm);part(ball("baby hand",.23,x*1.25,.58,.2,M.skin),x*1.25,.58,.2);}
+ for(const x of [-.32,.32]){const foot=part(ball("baby foot",.4,x,.27,.32,M.skin),x,.27,.32);foot.scaling.set(1,.65,1.2);}
+ // Wearable outfit: visible 3D mesh, toggled from the shared Supabase room state.
+ const outfit=part(B.MeshBuilder.CreateCylinder("wearable pink outfit",{height:.9,diameterTop:.78,diameterBottom:1.05,tessellation:32},scene),0,.77,.02);outfit.material=M.rose;outfit.isVisible=false;
+ const outfitBow=part(ball("outfit bow",.24,0,1.18,.43,M.pink),0,1.18,.43);outfitBow.isVisible=false;
+ // Room item display points. Bought items appear as actual 3D objects after placement.
+ const placed=new Map();
+ function createRoomItem(key){
+  const root=new B.TransformNode("placed "+key,scene);
+  if(key==="toy_teddy"){ball("placed teddy body",.42,2.3,.35,.5,M.wood,root);ball("placed teddy head",.34,2.3,.68,.5,M.wood,root);}
+  else if(key==="toy_rattle"){const stick= B.MeshBuilder.CreateCylinder("rattle handle",{height:.55,diameter:.09},scene);stick.parent=root;stick.position.y=.25;stick.material=M.gold;ball("rattle top",.38,0,.62,0,M.pink,root);}
+  else if(key==="bed_cloud"){box("placed cloud bed",1.65,.45,1.1,-3.1,.38,.2,M.ivory,root);box("cloud bed head",1.7,.45,.12,-3.1,.72,-.34,M.pink,root);}
+  else if(key==="decor_star"){const star=B.MeshBuilder.CreatePolyhedron("star lamp",{type:2,size:.45},scene);star.parent=root;star.position.set(3.25,3.05,-1.9);star.material=M.gold;}
+  else if(key==="decor_flower"){ball("flower center",.2,3.25,2.9,-1.8,M.gold,root);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ball("flower petal",.22,3.25+Math.cos(a)*.25,2.9+Math.sin(a)*.25,-1.8,M.pink,root);}}
+  return root;
+ }
+ function syncState(state){
+  if(!state)return;const room=state.roomItems||{};const clothes=room.clothes;
+  outfit.isVisible=Boolean(clothes);outfitBow.isVisible=Boolean(clothes);
+  if(clothes){outfit.material=clothes.key==="dress_pink"?M.rose:M.dress;}
+  const desired=new Set(["toy","bed","decor"].map(k=>room[k]?.key).filter(Boolean));
+  for(const [key,node] of placed){if(!desired.has(key)){node.getChildMeshes().forEach(m=>m.dispose());node.dispose();placed.delete(key);}}
+  desired.forEach(key=>{if(!placed.has(key))placed.set(key,createRoomItem(key));});
+  if(state.mood){const m=state.mood;const bubble=document.getElementById("mood-bubble");if(bubble&&m.message)bubble.textContent=(m.icon||"😊")+" "+m.message;}
+ }
+ let tapStarted=0,blinkAt=performance.now()+2200,blinkUntil=0;
+ scene.onPointerObservable.add(info=>{
+  if(info.type!==B.PointerEventTypes.POINTERPICK||!info.pickInfo?.hit)return;
+  const mesh=info.pickInfo.pickedMesh;if(mesh&&(mesh===baby||mesh.parent===baby||mesh.isDescendantOf?.(baby))){
+   tapStarted=performance.now();const bubble=document.getElementById("mood-bubble");
+   if(bubble)bubble.textContent=["Hihihi! 💗","Bana mı dokundun? 🥰","Çok mutluyum! ✨"][Math.floor(Math.random()*3)];
+  }
+ });
+ scene.registerBeforeRender(()=>{
+  const t=performance.now(),p=Math.min(1,(t-tapStarted)/520),bounce=tapStarted&&p<1?Math.sin(p*Math.PI)*.22:0;
+  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce;baby.rotation.z=Math.sin(t*.0011)*.018;baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;
+  if(t>blinkAt){blinkUntil=t+130;blinkAt=t+2600+Math.random()*1800;}
+  eyeParts.forEach(e=>{e.scaling.y=t<blinkUntil?.12:1.2;});
+ });
+ engine.runRenderLoop(()=>{if(!document.hidden)scene.render();});
+ window.addEventListener("resize",()=>engine.resize());
+ window.addEventListener("minik-aile:state",e=>syncState(e.detail));
+ window.MINIK_AILE_3D={scene,engine,baby,syncState};
+ engine.resize();
 })();
