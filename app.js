@@ -149,17 +149,22 @@
   }
   async function loadFamily(){
     await ensureSession();
-    const tick = await client.rpc("tick_baby_needs"); if(tick.error) throw tick.error;
-    const toiletTick = await client.rpc("tick_baby_toilet"); if(toiletTick.error) throw toiletTick.error;
-    const growth = await client.rpc("record_baby_growth_milestones"); if(growth.error) throw growth.error;
-    const birthday = await client.rpc("check_baby_birthday"); if(birthday.error) throw birthday.error;
-    birthdayNotice = birthday.data?.celebrated ? birthday.data : null;
+    // Önce aile kaydını yükle; arka plan ihtiyaç/gelişim görevleri aile oluşturmayı engellemesin.
     const {data,error}=await client.rpc("get_my_baby_family");
-    if(birthdayNotice?.reward>0) toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");if(error)throw error;
+    if(error)throw error;
     if(!data){showWelcome();setConnection(true,"Bağlandı");return;}
-    family=data.family;baby=data.baby;memories=data.memories||[];showGame();render();setConnection(true,"Canlı bağlantı");
+    family=data.family;baby=data.baby;memories=data.memories||[];
+    try{await loadInventory();}catch(invError){console.warn("Envanter yüklenemedi:",invError);}
+    showGame();render();setConnection(true,"Canlı bağlantı");
     if(channel)await client.removeChannel(channel);
-    channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
+    channel=client.channel("family-"+family.id)
+      .on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily())
+      .on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily())
+      .subscribe();
+    // Bakım ve büyüme sayaçları ayrı çalışır; hataları aile ekranını kapatmaz.
+    Promise.all(["tick_baby_needs","tick_baby_toilet","record_baby_growth_milestones","check_baby_birthday"].map(fn=>client.rpc(fn)))
+      .then(results=>{results.forEach((r,i)=>{if(r.error)console.warn("Arka plan işlemi başarısız:",r.error);if(i===3&&r.data?.celebrated&&r.data.reward>0)toast("🎂 Doğum günü kutlu olsun! +"+r.data.reward+" yıldız kazandınız.");});})
+      .catch(err=>console.warn("Arka plan işlemleri:",err));
   }
   async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const toiletTick=await client.rpc("tick_baby_toilet");if(toiletTick.error)throw toiletTick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const birthday=await client.rpc("check_baby_birthday");if(birthday.error)throw birthday.error;if(birthday.data?.celebrated){const isNewCelebration=!birthdayNotice;birthdayNotice=birthday.data;if(isNewCelebration&&birthdayNotice.reward>0)toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");}const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];await loadInventory();render();}}catch(e){console.error(e);}}
   async function createFamily(){
