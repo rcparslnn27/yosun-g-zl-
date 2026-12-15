@@ -122,3 +122,9 @@
 .nursery-room.scene-failed .nursery-wall,.nursery-room.scene-failed .nursery-window,.nursery-room.scene-failed .nursery-shelf,.nursery-room.scene-failed .nursery-lamp,.nursery-room.scene-failed .nursery-plant,.nursery-room.scene-failed .nursery-floor,.nursery-room.scene-failed .nursery-rug,.nursery-room.scene-failed .nursery-crib{display:block!important}
 .nursery-room.scene-failed .baby-avatar-fallback{display:grid!important}
 .nursery-room.scene-failed .mood-bubble,.nursery-room.scene-failed .room-tap-hint{display:block!important}
+
+/* Owned and currently equipped items are clearly distinguishable. */
+.shop-item.is-equipped{border-color:#d88fa5;background:linear-gradient(145deg,rgba(255,239,244,.96),rgba(255,255,255,.98));box-shadow:0 8px 22px rgba(180,105,130,.12)}
+.shop-item.is-equipped .shop-btn{background:#8c5970;color:#fff}
+.shop-item .shop-btn:focus-visible,.action-btn:focus-visible{outline:3px solid #8c5970;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.shop-item,.shop-btn,.action-btn{transition:none!important;animation:none!important}}
