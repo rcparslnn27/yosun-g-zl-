@@ -6,7 +6,7 @@
   const hasConfig = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
   let family = null, baby = null, memories = [], channel = null, soundOn = false, refreshTimer = null, birthdayNotice = null;
-  const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü"};
+  const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü",toilet:"Bez değişimi"};
   const growthStages = [
     {day:0,name:"Yenidoğan",avatar:"👶🏻",note:"Minik yolculuğunuz başladı."},
     {day:30,name:"Bebek",avatar:"👶🏼",note:"Artık ilk ayınızı geride bıraktınız."},
@@ -47,7 +47,7 @@
     const birthdayBanner=$("birthday-banner");
     birthdayBanner.classList.toggle("hidden",!birthdayNotice);
     if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
-    const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık"};
+    const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık",toilet:"Tuvalet"};
     Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??80);$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
     $("invite-display").textContent=family.invite_code||"--------";
     $("parent-count").textContent=(family.member_count||1)+" ebeveyn bağlı";
@@ -65,6 +65,7 @@
   async function loadFamily(){
     await ensureSession();
     const tick = await client.rpc("tick_baby_needs"); if(tick.error) throw tick.error;
+    const toiletTick = await client.rpc("tick_baby_toilet"); if(toiletTick.error) throw toiletTick.error;
     const growth = await client.rpc("record_baby_growth_milestones"); if(growth.error) throw growth.error;
     const birthday = await client.rpc("check_baby_birthday"); if(birthday.error) throw birthday.error;
     birthdayNotice = birthday.data?.celebrated ? birthday.data : null;
@@ -75,7 +76,7 @@
     if(channel)await client.removeChannel(channel);
     channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
   }
-  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const birthday=await client.rpc("check_baby_birthday");if(birthday.error)throw birthday.error;if(birthday.data?.celebrated){const isNewCelebration=!birthdayNotice;birthdayNotice=birthday.data;if(isNewCelebration&&birthdayNotice.reward>0)toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");}const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
+  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const toiletTick=await client.rpc("tick_baby_toilet");if(toiletTick.error)throw toiletTick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const birthday=await client.rpc("check_baby_birthday");if(birthday.error)throw birthday.error;if(birthday.data?.celebrated){const isNewCelebration=!birthdayNotice;birthdayNotice=birthday.data;if(isNewCelebration&&birthdayNotice.reward>0)toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");}const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
   async function createFamily(){
     showError("");const name=$("baby-name").value.trim();if(!name){showError("Bebeğinize bir isim verin. ♡");return;}
     try{$("create-family").disabled=true;await ensureSession();const {data,error}=await client.rpc("create_baby_family",{p_baby_name:name});if(error)throw error;await loadFamily();toast("Aileniz kuruldu! İlk anınız kutlu olsun. ♡");}
@@ -88,7 +89,7 @@
   }
   async function doAction(action){
     const button=document.querySelector('[data-action="'+action+'"]');if(button)button.disabled=true;
-    try{const {data,error}=await client.rpc("apply_baby_action",{p_action:action});if(error)throw error;baby=data.baby;memories=data.memories||memories;family.member_count=data.member_count||family.member_count;render();$("action-message").textContent=data.message||"Bebeğiniz mutlu! ♡";if(soundOn)beep();toast(actionNames[action]+" tamamlandı · +"+(data.coins_earned||0)+" yıldız");}
+    try{const {data,error}=action==="toilet"?await client.rpc("use_baby_toilet"):await client.rpc("apply_baby_action",{p_action:action});if(error)throw error;baby=data.baby;memories=data.memories||memories;family.member_count=data.member_count||family.member_count;render();$("action-message").textContent=data.message||"Bebeğiniz mutlu! ♡";if(soundOn)beep();toast(actionNames[action]+" tamamlandı · +"+(data.coins_earned||0)+" yıldız");}
     catch(e){toast(e.message||"İşlem yapılamadı.");}finally{if(button)button.disabled=false;}
   }
   function beep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.start();o.stop(c.currentTime+.12);}catch(_){}}
