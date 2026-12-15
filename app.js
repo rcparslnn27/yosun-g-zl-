@@ -5,7 +5,7 @@
   const cfg = window.MINIK_AILE_CONFIG || {};
   const hasConfig = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
-  let family = null, baby = null, memories = [], channel = null, soundOn = false, refreshTimer = null, birthdayNotice = null;
+  let family = null, baby = null, memories = [], inventory = [], channel = null, soundOn = false, refreshTimer = null, birthdayNotice = null;
   const actionNames = {feed:"Besleme",sleep:"Uyku",bath:"Banyo",play:"Oyun",doctor:"Sağlık kontrolü",toilet:"Bez değişimi"};
   const growthStages = [
     {day:0,name:"Yenidoğan",avatar:"👶🏻",note:"Minik yolculuğunuz başladı."},
@@ -47,6 +47,59 @@
       ${eyes}${mouth}${tears}
     </svg>`;
   }
+  const shopItems=[
+    {key:"toy_teddy",name:"Peluş ayıcık",emoji:"🧸",price:12,category:"Oyuncak",description:"Minik arkadaşınla oyun zamanı."},
+    {key:"toy_rattle",name:"Renkli çıngırak",emoji:"🪇",price:8,category:"Oyuncak",description:"Neşeli sesler çıkarsın."},
+    {key:"bed_cloud",name:"Bulut yatak",emoji:"🛏️",price:25,category:"Yatak",description:"Tatlı rüyalar için yumuşacık."},
+    {key:"dress_pink",name:"Pembe tulum",emoji:"👗",price:18,category:"Kıyafet",description:"Minik bebeğe sevimli bir tarz."},
+    {key:"decor_star",name:"Yıldız lambası",emoji:"🌟",price:10,category:"Oda süsü",description:"Odaya sıcacık bir ışık."},
+    {key:"decor_flower",name:"Çiçek süsü",emoji:"🌸",price:14,category:"Oda süsü",description:"Odaya renk katsın."}
+  ];
+  function renderRoom(){
+    const room=baby?.room_items||{};
+    const slots=[["bed","Yatak"],["toy","Oyuncak"],["clothes","Kıyafet"],["decor","Oda süsü"]];
+    $("room-items").innerHTML="";
+    slots.forEach(([key,label])=>{
+      const item=room[key];const el=document.createElement("div");el.className="room-slot";
+      el.innerHTML='<span class="room-slot-icon">'+(item?.emoji||"＋")+'</span><b>'+label+'</b><small>'+(item?.name||"Henüz boş")+'</small>';
+      $("room-items").append(el);
+    });
+  }
+  function renderShop(){
+    const grid=$("shop-items");if(!grid)return;grid.innerHTML="";
+    shopItems.forEach(item=>{
+      const owned=inventory.some(x=>x.item_key===item.key);
+      const card=document.createElement("article");card.className="shop-item";
+      const icon=document.createElement("div");icon.className="shop-item-icon";icon.textContent=item.emoji;
+      const title=document.createElement("b");title.textContent=item.name;
+      const desc=document.createElement("p");desc.textContent=item.description;
+      const meta=document.createElement("small");meta.textContent=item.category+" · ✦ "+item.price;
+      const btn=document.createElement("button");btn.className="shop-btn";btn.type="button";
+      btn.textContent=owned?"Odaya yerleştir":"Satın al · ✦ "+item.price;
+      btn.disabled=owned&&Object.values(baby.room_items||{}).some(v=>v?.key===item.key);
+      btn.addEventListener("click",()=>owned?placeItem(item):buyItem(item));
+      card.append(icon,title,desc,meta,btn);grid.append(card);
+    });
+  }
+  async function loadInventory(){
+    if(!baby)return;
+    const {data,error}=await client.from("baby_inventory").select("item_key,purchased_at").eq("baby_id",baby.id);
+    if(error)throw error;inventory=data||[];
+  }
+  async function buyItem(item){
+    const btn=Array.from(document.querySelectorAll(".shop-btn")).find(x=>x.textContent.includes(item.name));
+    if(btn)btn.disabled=true;
+    try{
+      const {data,error}=await client.rpc("buy_baby_item",{p_item_key:item.key});if(error)throw error;
+      baby=data.baby;await loadInventory();render();toast(item.emoji+" "+item.name+" satın alındı!");
+    }catch(e){toast(e.message||"Satın alma başarısız.");if(btn)btn.disabled=false;}
+  }
+  async function placeItem(item){
+    try{
+      const {data,error}=await client.rpc("place_baby_item",{p_item_key:item.key});if(error)throw error;
+      baby=data.baby;render();toast("✨ "+(data.message||"Eşya odaya yerleştirildi."));
+    }catch(e){toast(e.message||"Eşya yerleştirilemedi.");}
+  }
   function render(){
     if(!baby||!family)return;
     const stats=baby.stats||{};
@@ -75,7 +128,7 @@
     $("growth-progress-label").textContent=growth.next
       ? Math.max(0,growth.next.day-days)+" gün sonra: "+growth.next.name
       : "Tüm gelişim aşamalarını tamamladı!";
-    $("coins").textContent=baby.coins||0;
+    $("coins").textContent=baby.coins||0;\n    renderRoom();renderShop();
     const birthdayBanner=$("birthday-banner");
     birthdayBanner.classList.toggle("hidden",!birthdayNotice);
     if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
@@ -108,7 +161,7 @@
     if(channel)await client.removeChannel(channel);
     channel=client.channel("family-"+family.id).on("postgres_changes",{event:"*",schema:"public",table:"babies",filter:"family_id=eq."+family.id},()=>refreshFamily()).on("postgres_changes",{event:"*",schema:"public",table:"baby_memories",filter:"family_id=eq."+family.id},()=>refreshFamily()).subscribe();
   }
-  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const toiletTick=await client.rpc("tick_baby_toilet");if(toiletTick.error)throw toiletTick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const birthday=await client.rpc("check_baby_birthday");if(birthday.error)throw birthday.error;if(birthday.data?.celebrated){const isNewCelebration=!birthdayNotice;birthdayNotice=birthday.data;if(isNewCelebration&&birthdayNotice.reward>0)toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");}const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];render();}}catch(e){console.error(e);}}
+  async function refreshFamily(){if(!family||!client)return;try{const tick=await client.rpc("tick_baby_needs");if(tick.error)throw tick.error;const toiletTick=await client.rpc("tick_baby_toilet");if(toiletTick.error)throw toiletTick.error;const growth=await client.rpc("record_baby_growth_milestones");if(growth.error)throw growth.error;const birthday=await client.rpc("check_baby_birthday");if(birthday.error)throw birthday.error;if(birthday.data?.celebrated){const isNewCelebration=!birthdayNotice;birthdayNotice=birthday.data;if(isNewCelebration&&birthdayNotice.reward>0)toast("🎂 Doğum günü kutlu olsun! +"+birthdayNotice.reward+" yıldız kazandınız.");}const {data,error}=await client.rpc("get_my_baby_family");if(error)throw error;if(data){family=data.family;baby=data.baby;memories=data.memories||[];await loadInventory();render();}}catch(e){console.error(e);}}
   async function createFamily(){
     showError("");const name=$("baby-name").value.trim();if(!name){showError("Bebeğinize bir isim verin. ♡");return;}
     try{$("create-family").disabled=true;await ensureSession();const {data,error}=await client.rpc("create_baby_family",{p_baby_name:name});if(error)throw error;await loadFamily();toast("Aileniz kuruldu! İlk anınız kutlu olsun. ♡");}
@@ -129,7 +182,7 @@
   $("baby-name").addEventListener("keydown",e=>{if(e.key==="Enter")createFamily();});$("invite-code").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,"").slice(0,8));
   document.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>doAction(btn.dataset.action)));
   $("copy-invite").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(family.invite_code);toast("Davet kodu kopyalandı!");}catch(_){toast("Kod: "+family.invite_code);}});
-  $("leave-family").addEventListener("click",async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();family=null;baby=null;memories=[];showWelcome();setConnection(false,"Çıkış yapıldı");});
+  $("leave-family").addEventListener("click",async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();family=null;baby=null;memories=[];inventory=[];showWelcome();setConnection(false,"Çıkış yapıldı");});
   $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;$("sound-toggle").textContent=soundOn?"♫":"♪";toast(soundOn?"Ses açıldı":"Ses kapatıldı");});
   const moodSamples=[
     {icon:"😭",message:"Acıktım, beni besler misin?",face:"cry"},
