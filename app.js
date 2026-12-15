@@ -219,6 +219,7 @@
     clearTimeout(reactionTimer);
     reactionTimer=setTimeout(()=>{if(baby)render();},2600);
   }
+  window.MINIK_AILE_REACT=reactToBaby;
   function playGiggle(frequency){
     try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.13,.27].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type="sine";o.frequency.value=frequency+(i%2?150:0);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.045,c.currentTime+t+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.12);o.start(c.currentTime+t);o.stop(c.currentTime+t+.13);});setTimeout(()=>c.close(),650);}catch(_){}
   }
