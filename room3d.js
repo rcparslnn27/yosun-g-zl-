@@ -98,7 +98,7 @@
  function createRoomItem(key){
   const root=new B.TransformNode("placed "+key,scene);
   if(key==="toy_teddy"){ball("placed teddy body",.42,2.3,.35,.5,M.wood,root);ball("placed teddy head",.34,2.3,.68,.5,M.wood,root);}
-  else if(key==="toy_rattle"){const stick= B.MeshBuilder.CreateCylinder("rattle handle",{height:.55,diameter:.09},scene);stick.parent=root;stick.position.y=.25;stick.material=M.gold;ball("rattle top",.38,0,.62,0,M.pink,root);}
+  else if(key==="toy_rattle"){const stick=B.MeshBuilder.CreateCylinder("rattle handle",{height:.55,diameter:.09},scene);stick.parent=root;stick.position.set(2.25,.28,.52);stick.material=M.gold;ball("rattle top",.38,2.25,.62,.52,M.pink,root);}
   else if(key==="bed_cloud"){box("placed cloud bed",1.65,.45,1.1,-3.1,.38,.2,M.ivory,root);box("cloud bed head",1.7,.45,.12,-3.1,.72,-.34,M.pink,root);}
   else if(key==="decor_star"){const star=B.MeshBuilder.CreatePolyhedron("star lamp",{type:2,size:.45},scene);star.parent=root;star.position.set(3.25,3.05,-1.9);star.material=M.gold;}
   else if(key==="decor_flower"){ball("flower center",.2,3.25,2.9,-1.8,M.gold,root);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ball("flower petal",.22,3.25+Math.cos(a)*.25,2.9+Math.sin(a)*.25,-1.8,M.pink,root);}}
