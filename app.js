@@ -77,15 +77,15 @@
     const grid=$("shop-items");if(!grid)return;grid.innerHTML="";
     shopItems.forEach(item=>{
       const owned=inventory.some(x=>x.item_key===item.key);
-      const card=document.createElement("article");card.className="shop-item";
+      const equipped=Object.entries(baby.room_items||{}).find(([category,value])=>value?.key===item.key)?.[0]||null;
+      const card=document.createElement("article");card.className="shop-item"+(equipped?" is-equipped":"");
       const icon=document.createElement("div");icon.className="shop-item-icon";icon.textContent=item.emoji;
       const title=document.createElement("b");title.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.description;
-      const meta=document.createElement("small");meta.textContent=item.category+" · ✦ "+item.price;
+      const meta=document.createElement("small");meta.textContent=item.category+" · ✦ "+item.price+(equipped?" · Odada":"");
       const btn=document.createElement("button");btn.className="shop-btn";btn.type="button";
-      btn.textContent=owned?"Odaya yerleştir":"Satın al · ✦ "+item.price;
-      btn.disabled=owned&&Object.values(baby.room_items||{}).some(v=>v?.key===item.key);
-      btn.addEventListener("click",()=>owned?placeItem(item):buyItem(item));
+      btn.textContent=equipped?"Odadan kaldır":owned?"Odaya yerleştir":"Satın al · ✦ "+item.price;
+      btn.addEventListener("click",()=>equipped?removeItem(equipped):owned?placeItem(item):buyItem(item));
       card.append(icon,title,desc,meta,btn);grid.append(card);
     });
   }
@@ -107,6 +107,12 @@
       const {data,error}=await client.rpc("place_baby_item",{p_item_key:item.key});if(error)throw error;
       baby=data.baby;render();toast("✨ "+(data.message||"Eşya odaya yerleştirildi."));
     }catch(e){toast(e.message||"Eşya yerleştirilemedi.");}
+  }
+  async function removeItem(category){
+    try{
+      const {data,error}=await client.rpc("remove_baby_item",{p_category:category});if(error)throw error;
+      baby=data.baby;render();toast("Eşya odadan kaldırıldı; envanterinde duruyor. ♡");
+    }catch(e){toast(e.message||"Eşya kaldırılamadı.");}
   }
   function render(){
     if(!baby||!family)return;
