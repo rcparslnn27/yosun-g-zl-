@@ -64,6 +64,14 @@
       el.innerHTML='<span class="room-slot-icon">'+(item?.emoji||"＋")+'</span><b>'+label+'</b><small>'+(item?.name||"Henüz boş")+'</small>';
       $("room-items").append(el);
     });
+    const props=$("nursery-props");
+    if(props){
+      props.innerHTML="";
+      const placements=[["bed","room-bed"],["toy","room-toy"],["decor","room-decor"]];
+      placements.forEach(([key,cls])=>{const item=room[key];if(!item)return;const el=document.createElement("span");el.className="room-prop "+cls;el.textContent=item.emoji||"✨";el.title=item.name||"Oda eşyası";props.append(el);});
+    }
+    const outfit=$("baby-outfit");
+    if(outfit){const clothes=room.clothes;outfit.textContent=clothes?.emoji||"";outfit.title=clothes?.name||"Başlangıç kıyafeti";outfit.classList.toggle("has-outfit",Boolean(clothes));}
   }
   function renderShop(){
     const grid=$("shop-items");if(!grid)return;grid.innerHTML="";
@@ -184,6 +192,32 @@
     catch(e){console.error("Bakım işlemi hatası:",e);toast((action==="toilet"?"Bez değişimi yapılamadı: ":"İşlem yapılamadı: ")+(e.message||"Bilinmeyen hata"));}finally{if(button)button.disabled=false;}
   }
   function beep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.start();o.stop(c.currentTime+.12);}catch(_){}}
+  const babyReactions=[
+    {face:"happy",message:"Hihihi! 💗",sound:740},
+    {face:"happy",message:"Bana mı dokundun? 🥰",sound:880},
+    {face:"happy",message:"Çok gülüyorum! ✨",sound:660},
+    {face:"sleep",message:"Birazcık esnedim… 😴",sound:520}
+  ];
+  let reactionIndex=0,reactionTimer=null;
+  function reactToBaby(){
+    const reaction=babyReactions[reactionIndex++%babyReactions.length];
+    const avatar=$("baby-avatar");
+    avatar.innerHTML=babyFace(reaction.face);
+    avatar.dataset.mood=reaction.face;
+    avatar.classList.remove("baby-tap");
+    void avatar.offsetWidth;
+    avatar.classList.add("baby-tap");
+    $("mood-bubble").textContent=reaction.message;
+    $("action-message").textContent="Minik bebeğin dokunuşuna karşılık verdi. ♡";
+    if(soundOn)playGiggle(reaction.sound);
+    clearTimeout(reactionTimer);
+    reactionTimer=setTimeout(()=>{if(baby)render();},2600);
+  }
+  function playGiggle(frequency){
+    try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.13,.27].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type="sine";o.frequency.value=frequency+(i%2?150:0);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.045,c.currentTime+t+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.12);o.start(c.currentTime+t);o.stop(c.currentTime+t+.13);});setTimeout(()=>c.close(),650);}catch(_){}
+  }
+  $("baby-avatar").addEventListener("click",reactToBaby);
+  $("baby-avatar").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reactToBaby();}});
   $("create-family").addEventListener("click",createFamily);$("join-family").addEventListener("click",joinFamily);
   $("baby-name").addEventListener("keydown",e=>{if(e.key==="Enter")createFamily();});$("invite-code").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,"").slice(0,8));
   document.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>doAction(btn.dataset.action)));
