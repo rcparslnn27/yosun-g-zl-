@@ -92,7 +92,7 @@
   return root;
  }
  function syncState(state){
-  if(!state)return;const room=state.roomItems||{};const clothes=room.clothes;
+  if(!state)return;engine.resize();const room=state.roomItems||{};const clothes=room.clothes;
   outfit.isVisible=Boolean(clothes);outfitBow.isVisible=Boolean(clothes);
   if(clothes){outfit.material=clothes.key==="dress_pink"?M.rose:M.dress;}
   const desired=new Set(["toy","bed","decor"].map(k=>room[k]?.key).filter(Boolean));
