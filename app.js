@@ -87,7 +87,7 @@
     if(error)throw error;inventory=data||[];
   }
   async function buyItem(item){
-    const btn=Array.from(document.querySelectorAll(".shop-btn")).find(x=>x.textContent.includes(item.name));
+    const btn=Array.from(document.querySelectorAll(".shop-item")).find(card=>card.querySelector("b")?.textContent===item.name)?.querySelector(".shop-btn");
     if(btn)btn.disabled=true;
     try{
       const {data,error}=await client.rpc("buy_baby_item",{p_item_key:item.key});if(error)throw error;
