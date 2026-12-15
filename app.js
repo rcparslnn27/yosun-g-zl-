@@ -28,6 +28,28 @@
   function showWelcome(){ $("welcome").classList.remove("hidden"); $("game").classList.add("hidden"); }
   function showGame(){ $("welcome").classList.add("hidden"); $("game").classList.remove("hidden"); }
   function clamp(n){return Math.max(0,Math.min(100,Number(n)||0));}
+  function babyFace(mood){
+    const eyes = mood==="sleep" ? '<path d="M57 83 Q68 91 79 83" /><path d="M101 83 Q112 91 123 83" />' :
+      mood==="cry" ? '<path d="M57 82 Q67 72 78 82" /><path d="M102 82 Q112 72 123 82" />' :
+      mood==="sick" ? '<path d="M57 84 Q67 78 78 84" /><path d="M102 84 Q112 78 123 84" />' :
+      '<ellipse cx="68" cy="82" rx="6" ry="9" fill="#49343a" stroke="none"/><ellipse cx="112" cy="82" rx="6" ry="9" fill="#49343a" stroke="none"/><circle cx="70" cy="79" r="2" fill="white" stroke="none"/><circle cx="114" cy="79" r="2" fill="white" stroke="none"/>';
+    const mouth = mood==="happy" ? '<path d="M78 112 Q90 130 102 112" />' :
+      mood==="cry" ? '<ellipse cx="90" cy="119" rx="9" ry="12" />' :
+      mood==="sleep" ? '<path d="M82 116 Q90 120 98 116" />' :
+      mood==="sick" ? '<path d="M80 119 Q90 110 100 119" />' :
+      '<path d="M80 118 Q90 108 100 118" />';
+    const tears = mood==="cry" ? '<path d="M57 91 Q49 105 57 111 Q65 105 57 91Z M123 91 Q115 105 123 111 Q131 105 123 91Z" fill="#79c9ed" stroke="none"/>' : '';
+    const blush = mood==="sick" ? '#e9a1a1' : '#f3a6ad';
+    return `<svg class="baby-face" viewBox="0 0 180 180" role="img" aria-label="${({happy:"Mutlu",cry:"Ağlıyor",sleep:"Uyuyor",sick:"Hasta",sad:"Üzgün",dirty:"Rahatsız"}[mood]||"Bebek")} yüz ifadesi">
+      <path d="M34 76 Q25 22 90 20 Q155 22 146 76 L139 113 Q129 151 90 154 Q51 151 41 113Z" fill="#f4c99f" stroke="#d99e7d" stroke-width="3"/>
+      <path d="M38 64 Q34 18 90 18 Q146 18 142 64 Q128 44 112 42 Q79 55 38 64Z" fill="#8b5945"/>
+      <circle cx="38" cy="96" r="12" fill="#f4c99f" stroke="#d99e7d" stroke-width="3"/><circle cx="142" cy="96" r="12" fill="#f4c99f" stroke="#d99e7d" stroke-width="3"/>
+      <ellipse cx="58" cy="103" rx="12" ry="7" fill="${blush}" opacity=".55" stroke="none"/><ellipse cx="122" cy="103" rx="12" ry="7" fill="${blush}" opacity=".55" stroke="none"/>
+      <g fill="none" stroke="#49343a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${eyes}${mouth}</g>${tears}
+      ${mood==="sleep" ? '<text x="137" y="37" font-size="17" fill="#9874b8" font-weight="bold">Zz</text>' : ''}
+      ${mood==="sick" ? '<path d="M84 58 Q90 52 96 58" stroke="#d88787" stroke-width="3" fill="none"/>' : ''}
+    </svg>`;
+  }
   function render(){
     if(!baby||!family)return;
     const stats=baby.stats||{};
@@ -38,15 +60,17 @@
     const growth=growthForAge(days);
     $("stage").textContent=growth.current.name;
     const moodStats={hunger:clamp(stats.hunger??80),energy:clamp(stats.energy??80),hygiene:clamp(stats.hygiene??80),happiness:clamp(stats.happiness??90),health:clamp(stats.health??100),toilet:clamp(stats.toilet??95)};
-    let mood={icon:"😊",message:"Çok mutluyum!"};
+    let mood={icon:"😊",message:"Çok mutluyum!",face:"happy"};
     if(moodStats.health<25)mood={icon:"🥺",message:"Bir sağlık kontrolüne ihtiyacım var."};
-    else if(moodStats.hunger<25)mood={icon:"😭",message:"Acıktım, beni besler misin?"};
-    else if(moodStats.energy<20)mood={icon:"😴",message:"Uykum geldi, beni uyutur musun?"};
-    else if(moodStats.toilet<20)mood={icon:"🥺",message:"Bezimi değiştirebilir misin?"};
-    else if(moodStats.hygiene<25)mood={icon:"🫧",message:"Biraz temizlenmek istiyorum."};
-    else if(moodStats.happiness<25)mood={icon:"😟",message:"Biraz oyun oynayalım mı?"};
+    else if(moodStats.hunger<25)mood={icon:"😭",message:"Acıktım, beni besler misin?",face:"cry"};
+    else if(moodStats.energy<20)mood={icon:"😴",message:"Uykum geldi, beni uyutur musun?",face:"sleep"};
+    else if(moodStats.toilet<20)mood={icon:"🥺",message:"Bezimi değiştirebilir misin?",face:"dirty"};
+    else if(moodStats.hygiene<25)mood={icon:"🫧",message:"Biraz temizlenmek istiyorum.",face:"dirty"};
+    else if(moodStats.happiness<25)mood={icon:"😟",message:"Biraz oyun oynayalım mı?",face:"sad"};
     else if(moodStats.hunger<50||moodStats.energy<45||moodStats.toilet<45||moodStats.hygiene<45||moodStats.happiness<45)mood={icon:"🥰",message:"Biraz ilgiye ihtiyacım var."};
-    $("baby-avatar").textContent=growth.current.avatar;
+    const moodFace=moodStats.health<25?"sick":moodStats.hunger<25?"cry":moodStats.energy<20?"sleep":moodStats.toilet<20?"dirty":moodStats.hygiene<25?"dirty":moodStats.happiness<25?"sad":(moodStats.hunger<50||moodStats.energy<45||moodStats.toilet<45||moodStats.hygiene<45||moodStats.happiness<45)?"sad":"happy";
+    $("baby-avatar").innerHTML=babyFace(moodFace);
+    $("baby-avatar").dataset.mood=moodFace;
     $("mood-bubble").textContent=mood.icon+" "+mood.message;
     $("mood-bubble").dataset.mood=mood.icon;
     $("growth-note").textContent=growth.current.note;
@@ -116,12 +140,13 @@
     {icon:"🫧",message:"Biraz temizlenmek istiyorum."},
     {icon:"😟",message:"Biraz oyun oynayalım mı?"},
     {icon:"🥺",message:"Bezimi değiştirebilir misin?"},
-    {icon:"🤒",message:"Bir sağlık kontrolüne ihtiyacım var."},
+    {icon:"🤒",message:"Bir sağlık kontrolüne ihtiyacım var.",face:"sick"},
     {icon:"😊",message:"Çok mutluyum!"}
   ];
   let moodSampleIndex=0;
   $("mood-preview").addEventListener("click",()=>{
     const sample=moodSamples[moodSampleIndex];
+    $("baby-avatar").innerHTML=babyFace(sample.face);$("baby-avatar").dataset.mood=sample.face;
     $("mood-bubble").textContent=sample.icon+" "+sample.message;
     $("mood-bubble").dataset.preview="true";
     moodSampleIndex=(moodSampleIndex+1)%moodSamples.length;
