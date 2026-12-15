@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff4f5">
   <meta name="description" content="İki kişilik sevimli bebek büyütme simülasyonu.">
   <title>Minik Aile — Birlikte büyütelim</title>
-  <link rel="stylesheet" href="styles.css?v=family-create-fix1">
+  <link rel="stylesheet" href="styles.css?v=nursery-room-v1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -35,7 +35,16 @@
       <div class="game-heading"><div><span class="eyebrow">BİRLİKTE BÜYÜYORUZ</span><h1 id="greeting">Minik aileniz</h1><p id="family-subtitle">Her küçük an, güzel bir anı.</p></div><div class="coin-pill">✦ <b id="coins">0</b> yıldız</div></div>
       <div class="dashboard">
         <section class="baby-card panel">
-          <div class="baby-sky"><span class="sky-star s1">✦</span><span class="sky-star s2">✧</span><span class="sky-cloud">☁</span><div class="baby-avatar" id="baby-avatar" aria-label="Bebek">👶🏻</div><div class="mood-bubble" id="mood-bubble" aria-live="polite">😊 Çok mutluyum!</div><div class="sparkle sp1">✦</div><div class="sparkle sp2">♥</div></div>
+          <div class="baby-sky nursery-room" aria-label="Bebeğinizin odası">
+            <div class="nursery-wall"></div><div class="nursery-window"><span>☀️</span></div><div class="nursery-shelf"><span>🧸</span><span>📚</span><span>🌼</span></div>
+            <div class="nursery-lamp">💡</div><div class="nursery-plant">🪴</div><div class="nursery-floor"></div>
+            <div class="nursery-rug"></div><div class="nursery-crib"><span>♡</span></div>
+            <div id="nursery-props" class="nursery-props" aria-live="polite"></div>
+            <div class="baby-avatar" id="baby-avatar" role="button" tabindex="0" aria-label="Bebeğe dokun, tepki versin">👶🏻</div>
+            <span id="baby-outfit" class="baby-outfit" aria-hidden="true"></span>
+            <div class="mood-bubble" id="mood-bubble" aria-live="polite">😊 Çok mutluyum!</div>
+            <div class="room-tap-hint">Bebeğine dokun ♡</div>
+          </div>
           <div class="baby-info"><span id="stage" class="stage-pill">Yenidoğan</span><h2 id="baby-title">Minik bebeğiniz</h2><p id="baby-age">Birlikte geçirdiğiniz ilk gün</p><div class="parents"><span>♡</span><span id="parent-count">1 ebeveyn bağlı</span></div><div class="growth-track"><div class="growth-track-head"><span id="growth-note">Minik yolculuğunuz başladı.</span><b>GELİŞİM</b></div><div class="growth-meter"><i id="growth-progress" style="width:0%"></i></div><p id="growth-progress-label" class="growth-next">Bir sonraki aşamaya hazırlanıyor…</p></div></div>
           <div id="birthday-banner" class="birthday-banner hidden" aria-live="polite"><span class="birthday-cake">🎂</span><div><b id="birthday-title">Doğum günün kutlu olsun!</b><p id="birthday-message">Nice mutlu yıllara!</p></div><span class="birthday-confetti">✨</span></div>
           <div class="baby-actions">
@@ -78,6 +87,6 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
-  <script src="app.js?v=family-create-fix2"></script>
+  <script src="app.js?v=nursery-room-v1"></script>
 </body>
 </html>
