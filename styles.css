@@ -46,3 +46,7 @@
 .baby-avatar{width:154px;height:154px;min-width:154px;min-height:154px;padding:0;line-height:0;font-size:0!important}
 .baby-face{display:block;width:100%;height:100%;min-width:100%;min-height:100%}
 @media(max-width:560px){.baby-avatar{width:130px;height:130px;min-width:130px;min-height:130px}}
+
+/* 3D kız bebek görseli */
+.baby-avatar .baby-character{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;box-shadow:0 8px 22px #9d789533}
+.baby-avatar[data-mood="sleep"] .baby-character{transform:rotate(-5deg)}
