@@ -135,18 +135,18 @@
   $("leave-family").addEventListener("click",async()=>{if(channel)await client.removeChannel(channel);await client.auth.signOut();family=null;baby=null;memories=[];showWelcome();setConnection(false,"Çıkış yapıldı");});
   $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;$("sound-toggle").textContent=soundOn?"♫":"♪";toast(soundOn?"Ses açıldı":"Ses kapatıldı");});
   const moodSamples=[
-    {icon:"😭",message:"Acıktım, beni besler misin?"},
-    {icon:"😴",message:"Uykum geldi, beni uyutur musun?"},
-    {icon:"🫧",message:"Biraz temizlenmek istiyorum."},
-    {icon:"😟",message:"Biraz oyun oynayalım mı?"},
-    {icon:"🥺",message:"Bezimi değiştirebilir misin?"},
+    {icon:"😭",message:"Acıktım, beni besler misin?",face:"cry"},
+    {icon:"😴",message:"Uykum geldi, beni uyutur musun?",face:"sleep"},
+    {icon:"🫧",message:"Biraz temizlenmek istiyorum.",face:"dirty"},
+    {icon:"😟",message:"Biraz oyun oynayalım mı?",face:"sad"},
+    {icon:"🥺",message:"Bezimi değiştirebilir misin?",face:"dirty"},
     {icon:"🤒",message:"Bir sağlık kontrolüne ihtiyacım var.",face:"sick"},
-    {icon:"😊",message:"Çok mutluyum!"}
+    {icon:"😊",message:"Çok mutluyum!",face:"happy"}
   ];
   let moodSampleIndex=0;
   $("mood-preview").addEventListener("click",()=>{
     const sample=moodSamples[moodSampleIndex];
-    $("baby-avatar").innerHTML=babyFace(sample.face);$("baby-avatar").dataset.mood=sample.face;
+    const face=sample.face||"happy";$("baby-avatar").innerHTML=babyFace(face);$("baby-avatar").dataset.mood=face;
     $("mood-bubble").textContent=sample.icon+" "+sample.message;
     $("mood-bubble").dataset.preview="true";
     moodSampleIndex=(moodSampleIndex+1)%moodSamples.length;
