@@ -8,6 +8,7 @@
   <title>Minik Aile — Birlikte büyütelim</title>
   <link rel="stylesheet" href="styles.css?v=nursery-room-v1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -40,7 +41,8 @@
             <div class="nursery-lamp">💡</div><div class="nursery-plant">🪴</div><div class="nursery-floor"></div>
             <div class="nursery-rug"></div><div class="nursery-crib"><span>♡</span></div>
             <div id="nursery-props" class="nursery-props" aria-live="polite"></div>
-            <div class="baby-avatar" id="baby-avatar" role="button" tabindex="0" aria-label="Bebeğe dokun, tepki versin">👶🏻</div>
+            <div class="baby-avatar baby-avatar-fallback" id="baby-avatar" role="button" tabindex="0" aria-label="Bebeğe dokun, tepki versin">👶🏻</div>
+            <canvas id="nursery-3d" aria-label="3 boyutlu bebek odası"></canvas>
             <span id="baby-outfit" class="baby-outfit" aria-hidden="true"></span>
             <div class="mood-bubble" id="mood-bubble" aria-live="polite">😊 Çok mutluyum!</div>
             <div class="room-tap-hint">Bebeğine dokun ♡</div>
@@ -88,6 +90,7 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
-  <script src="app.js?v=nursery-room-v1"></script>
+  <script src="app.js?v=nursery-room-3d-v1"></script>
+  <script src="room3d.js?v=1"></script>
 </body>
 </html>
