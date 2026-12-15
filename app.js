@@ -48,7 +48,7 @@
     birthdayBanner.classList.toggle("hidden",!birthdayNotice);
     if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
     const labels={hunger:"Tokluk",energy:"Enerji",hygiene:"Temizlik",happiness:"Mutluluk",health:"Sağlık",toilet:"Tuvalet"};
-    Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??(k==="toilet"?0:80));$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
+    Object.keys(labels).forEach(k=>{const v=clamp(stats[k]??(k==="toilet"?95:80));$(k+"-value").textContent=v+"%";$(k+"-bar").style.width=v+"%";});
     $("invite-display").textContent=family.invite_code||"--------";
     $("parent-count").textContent=(family.member_count||1)+" ebeveyn bağlı";
     $("partner-status").textContent=(family.member_count||1)>=2?"♡ İkiniz de aynı bebeğe bağlısınız!":"İkinci ebeveyn bekleniyor…";
