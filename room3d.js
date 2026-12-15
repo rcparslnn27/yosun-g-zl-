@@ -91,8 +91,15 @@
  for(const x of [-.62,.62]){const arm=part(B.MeshBuilder.CreateCapsule("baby arm",{height:.78,radius:.14},scene),x,.95,.02);arm.rotation.z=x<0?-.55:.55;arm.material=M.skin;arms.push(arm);part(ball("baby hand",.23,x*1.25,.58,.2,M.skin),x*1.25,.58,.2);}
  for(const x of [-.32,.32]){const foot=part(ball("baby foot",.4,x,.27,.32,M.skin),x,.27,.32);foot.scaling.set(1,.65,1.2);}
  // Wearable outfit: visible 3D mesh, toggled from the shared Supabase room state.
- const outfit=part(B.MeshBuilder.CreateCylinder("wearable pink outfit",{height:.9,diameterTop:.78,diameterBottom:1.05,tessellation:32},scene),0,.77,.02);outfit.material=M.rose;outfit.isVisible=false;
- const outfitBow=part(ball("outfit bow",.24,0,1.18,.43,M.pink),0,1.18,.43);outfitBow.isVisible=false;
+ const outfitRoot=new B.TransformNode("wearable outfit group",scene);outfitRoot.parent=baby;outfitRoot.setEnabled(false);
+ const outfit=B.MeshBuilder.CreateCylinder("wearable pink dress",{height:.92,diameterTop:.76,diameterBottom:1.08,tessellation:48},scene);outfit.parent=outfitRoot;outfit.position.set(0,.78,.025);outfit.material=M.rose;
+ const skirtHem=B.MeshBuilder.CreateTorus("dress scalloped hem",{diameter:1.02,thickness:.075,tessellation:48},scene);skirtHem.parent=outfitRoot;skirtHem.position.set(0,.34,.025);skirtHem.scaling.z=.9;skirtHem.material=M.pink;
+ const collar=B.MeshBuilder.CreateTorus("dress collar",{diameter:.55,thickness:.055,tessellation:40},scene);collar.parent=outfitRoot;collar.position.set(0,1.19,.045);collar.scaling.z=.72;collar.material=M.ivory;
+ const outfitSleeves=[];
+ for(const x of [-.48,.48]){const sleeve=B.MeshBuilder.CreateSphere("puff sleeve",{diameter:.34,segments:20},scene);sleeve.parent=outfitRoot;sleeve.position.set(x,1.04,.02);sleeve.scaling.set(1,.8,.8);sleeve.material=M.pink;outfitSleeves.push(sleeve);}
+ const outfitButtons=[];
+ for(let i=0;i<3;i++){const button=ball("dress button",.075,0,.98-i*.19,.43,M.gold,outfitRoot);outfitButtons.push(button);}
+ const outfitBow=ball("dress bow",.24,0,1.18,.43,M.pink,outfitRoot);outfitBow.scaling.set(1,.7,.45);
  // Room item display points. Bought items appear as actual 3D objects after placement.
  const placed=new Map();
  function createRoomItem(key){
@@ -106,8 +113,12 @@
  }
  function syncState(state){
   if(!state)return;engine.resize();const room=state.roomItems||{};const clothes=room.clothes;
-  outfit.isVisible=Boolean(clothes);outfitBow.isVisible=Boolean(clothes);
-  if(clothes){outfit.material=clothes.key==="dress_pink"?M.rose:M.dress;}
+  outfitRoot.setEnabled(Boolean(clothes));
+  if(clothes){
+   const palette=clothes.key==="dress_pink"?{main:M.rose,trim:M.pink}:{main:M.dress,trim:M.ivory};
+   outfit.material=palette.main;skirtHem.material=palette.trim;collar.material=palette.trim;
+   outfitSleeves.forEach(s=>s.material=palette.trim);outfitButtons.forEach(b=>b.material=M.gold);
+  }
   const desired=new Set(["toy","bed","decor"].map(k=>room[k]?.key).filter(Boolean));
   for(const [key,node] of placed){if(!desired.has(key)){node.getChildMeshes().forEach(m=>m.dispose());node.dispose();placed.delete(key);}}
   desired.forEach(key=>{if(!placed.has(key))placed.set(key,createRoomItem(key));});
