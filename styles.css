@@ -116,3 +116,9 @@
 .nursery-room .mood-bubble{z-index:8;top:14px;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 .nursery-room .room-tap-hint{z-index:8;bottom:10px;background:#fffE}
 @media(max-width:560px){.nursery-room{height:430px;min-height:430px}.nursery-room .mood-bubble{top:12px}}
+
+/* Accessible fallback when WebGL/Babylon cannot start */
+.scene-fallback{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:24px;text-align:center;color:#9a7182;font-size:13px;font-weight:800;background:linear-gradient(160deg,#f8dce7,#fff0e6 58%,#d8b18e);pointer-events:none}
+.nursery-room.scene-failed .nursery-wall,.nursery-room.scene-failed .nursery-window,.nursery-room.scene-failed .nursery-shelf,.nursery-room.scene-failed .nursery-lamp,.nursery-room.scene-failed .nursery-plant,.nursery-room.scene-failed .nursery-floor,.nursery-room.scene-failed .nursery-rug,.nursery-room.scene-failed .nursery-crib{display:block!important}
+.nursery-room.scene-failed .baby-avatar-fallback{display:grid!important}
+.nursery-room.scene-failed .mood-bubble,.nursery-room.scene-failed .room-tap-hint{display:block!important}
