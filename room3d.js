@@ -119,6 +119,7 @@
   const mesh=info.pickInfo.pickedMesh;if(mesh&&(mesh===baby||mesh.parent===baby||mesh.isDescendantOf?.(baby))){
    tapStarted=performance.now();const bubble=document.getElementById("mood-bubble");
    if(bubble)bubble.textContent=["Hihihi! 💗","Bana mı dokundun? 🥰","Çok mutluyum! ✨"][Math.floor(Math.random()*3)];
+   if(typeof window.MINIK_AILE_REACT==="function")window.MINIK_AILE_REACT();
   }
  });
  scene.registerBeforeRender(()=>{
