@@ -1,8 +1,21 @@
 /* Minik Aile — fixed-camera 3D nursery, live room state and baby reactions */
 (()=>{"use strict";
  const canvas=document.getElementById("nursery-3d");
- if(!canvas||!window.BABYLON){if(canvas){const hint=document.createElement("div");hint.className="scene-fallback";hint.textContent="3D oda yüklenemedi. Sayfayı yenileyin.";canvas.parentNode.append(hint);}return;}
- const B=window.BABYLON,engine=new B.Engine(canvas,true,{antialias:true,stencil:true,preserveDrawingBuffer:false, adaptToDeviceRatio:true});
+ const showFallback=message=>{
+  if(!canvas)return;
+  const host=canvas.parentNode;host.classList.add("scene-failed");
+  canvas.hidden=true;
+  let hint=host.querySelector(".scene-fallback");
+  if(!hint){hint=document.createElement("div");hint.className="scene-fallback";host.append(hint);}
+  hint.textContent=message||"3D oda bu cihazda açılamadı. Klasik oda görünümü gösteriliyor.";
+ };
+ if(!canvas)return;
+ if(!window.BABYLON){showFallback("3D motoru yüklenemedi. Klasik oda görünümü gösteriliyor.");return;}
+ const B=window.BABYLON;
+ if(B.Engine.isSupported&&!B.Engine.isSupported()){showFallback();return;}
+ let engine;
+ try{engine=new B.Engine(canvas,true,{antialias:true,stencil:true,preserveDrawingBuffer:false,adaptToDeviceRatio:true,powerPreference:"high-performance"});}
+ catch(error){console.warn("Babylon.js başlatılamadı:",error);showFallback();return;}
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.96,.91,.92,1);
  // Camera is deliberately placed on the open/front side of the room. No user camera input.
  const camera=new B.ArcRotateCamera("fixedNurseryCamera",Math.PI/2,1.18,9.6,new B.Vector3(0,1.45,0),scene);
