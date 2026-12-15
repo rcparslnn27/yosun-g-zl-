@@ -119,4 +119,5 @@
  window.addEventListener("minik-aile:state",e=>syncState(e.detail));
  window.MINIK_AILE_3D={scene,engine,baby,syncState};
  engine.resize();
+ if(window.MINIK_AILE_CURRENT_STATE)syncState(window.MINIK_AILE_CURRENT_STATE);
 })();
