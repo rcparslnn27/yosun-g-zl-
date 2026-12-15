@@ -139,10 +139,11 @@
     $("coins").textContent=baby.coins||0;
     renderRoom();renderShop();
     // Keep the Babylon.js room synchronized with the same authoritative baby state.
-    window.dispatchEvent(new CustomEvent("minik-aile:state",{detail:{
+    window.MINIK_AILE_CURRENT_STATE={
       babyId:baby.id,roomItems:baby.room_items||{},stats:moodStats,
       mood:{icon:mood.icon,message:mood.message,face:moodFace}
-    }}));
+    };
+    window.dispatchEvent(new CustomEvent("minik-aile:state",{detail:window.MINIK_AILE_CURRENT_STATE}));
     const birthdayBanner=$("birthday-banner");
     birthdayBanner.classList.toggle("hidden",!birthdayNotice);
     if(birthdayNotice){$("birthday-title").textContent=birthdayNotice.title;$("birthday-message").textContent=birthdayNotice.message;}
