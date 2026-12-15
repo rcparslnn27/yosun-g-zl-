@@ -25,3 +25,6 @@
 .memory-item-head b{margin:0}
 .memory-time{flex:none;color:#b6a2ab;font-size:9px;white-space:nowrap}
 .memory-item>span{display:block}
+
+/* Toilet / diaper care */
+.meter.toilet i{background:linear-gradient(90deg,#b5a0d9,#d9c9f0)}
