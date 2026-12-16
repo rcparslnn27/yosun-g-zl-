@@ -18,8 +18,8 @@
  catch(error){console.warn("Babylon.js başlatılamadı:",error);showFallback();return;}
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.96,.91,.92,1);
  // Camera is deliberately placed on the open/front side of the room. No user camera input.
- const camera=new B.ArcRotateCamera("fixedNurseryCamera",0,1.18,9.6,new B.Vector3(0,1.45,0),scene);
- camera.inputs.clear();camera.lowerRadiusLimit=camera.upperRadiusLimit=9.6;camera.lowerAlphaLimit=camera.upperAlphaLimit=0;
+ const camera=new B.ArcRotateCamera("fixedNurseryCamera",Math.PI/2,1.18,9.6,new B.Vector3(0,1.45,0),scene);
+ camera.inputs.clear();camera.lowerRadiusLimit=camera.upperRadiusLimit=9.6;camera.lowerAlphaLimit=camera.upperAlphaLimit=Math.PI/2;
  camera.lowerBetaLimit=camera.upperBetaLimit=1.18;camera.fov=.78;camera.minZ=.1;camera.maxZ=100;camera.attachControl(canvas,false);
  const hemi=new B.HemisphericLight("softAmbient",new B.Vector3(0,1,0),scene);hemi.intensity=.9;
  const key=new B.DirectionalLight("warmWindowLight",new B.Vector3(-.45,-1,-.55),scene);key.position=new B.Vector3(-4,8,6);key.intensity=1.15;
