@@ -85,11 +85,18 @@
  part(ball("bow knot",.13,0,2.7,.35,M.rose),0,2.7,.35);
  // cheeks and mouth.
  for(const x of [-.52,.52]){const c=part(ball("baby cheek",.2,x,1.78,.58,M.pink),x,1.78,.58);c.scaling.set(1,.55,.25);}
+ const nose=part(B.MeshBuilder.CreateSphere("tiny baby nose",{diameter:.105,segments:16},scene),0,1.88,.72);nose.scaling.set(1,.72,.55);nose.material=M.skin;
+ const brows=[];
+ for(const x of [-.34,.34]){const brow=part(B.MeshBuilder.CreateTorus("soft eyebrow",{diameter:.2,thickness:.025,tessellation:20},scene),x,2.25,.61);brow.scaling.set(1,.28,.22);brow.rotation.z=x<0?-.08:.08;brow.material=M.hair;brows.push(brow);}
  const mouth=part(B.MeshBuilder.CreateTorus("baby smile",{diameter:.22,thickness:.035,tessellation:24},scene),0,1.68,.67);mouth.scaling.set(1,.5,.3);mouth.material=M.dark;
+ const lowerLip=part(B.MeshBuilder.CreateSphere("lower lip",{diameter:.12,segments:16},scene),0,1.61,.665);lowerLip.scaling.set(1,.42,.3);lowerLip.material=M.pink;
+ const bib=part(B.MeshBuilder.CreateSphere("soft baby bib",{diameter:.48,segments:24},scene),0,1.12,.48);bib.scaling.set(1,.72,.18);bib.material=M.ivory;
+ const bibHeart=part(B.MeshBuilder.CreateSphere("bib heart",{diameter:.12,segments:16},scene),0,1.12,.56);bibHeart.scaling.set(1,.8,.25);bibHeart.material=M.pink;
  // Arms, hands and feet.
- const arms=[];
- for(const x of [-.62,.62]){const arm=part(B.MeshBuilder.CreateCapsule("baby arm",{height:.78,radius:.14},scene),x,.95,.02);arm.rotation.z=x<0?-.55:.55;arm.material=M.skin;arms.push(arm);part(ball("baby hand",.23,x*1.25,.58,.2,M.skin),x*1.25,.58,.2);}
+ const arms=[],hands=[];
+ for(const x of [-.62,.62]){const arm=part(B.MeshBuilder.CreateCapsule("baby arm",{height:.78,radius:.14},scene),x,.95,.02);arm.rotation.z=x<0?-.55:.55;arm.material=M.skin;arms.push(arm);hands.push(part(ball("baby hand",.23,x*1.25,.58,.2,M.skin),x*1.25,.58,.2));}
  for(const x of [-.32,.32]){const foot=part(ball("baby foot",.4,x,.27,.32,M.skin),x,.27,.32);foot.scaling.set(1,.65,1.2);}
+ for(let i=0;i<5;i++){const curl=part(ball("baby hair curl",.13,-.48+i*.24,2.55,.18,M.hair),-.48+i*.24,2.55,.18);curl.scaling.set(1,.8,.8);}
  // Wearable outfit: visible 3D mesh, toggled from the shared Supabase room state.
  const outfitRoot=new B.TransformNode("wearable outfit group",scene);outfitRoot.parent=baby;outfitRoot.setEnabled(false);
  const outfit=B.MeshBuilder.CreateCylinder("wearable pink dress",{height:.92,diameterTop:.76,diameterBottom:1.08,tessellation:48},scene);outfit.parent=outfitRoot;outfit.position.set(0,.78,.025);outfit.material=M.rose;
@@ -133,9 +140,16 @@
    if(typeof window.MINIK_AILE_REACT==="function")window.MINIK_AILE_REACT();
   }
  });
+ let careMotionUntil=0,careMotion="idle";
+ window.addEventListener("minik-aile:care-action",event=>{
+  careMotion=event.detail?.action||"play";careMotionUntil=performance.now()+1500;
+  const bubble=document.getElementById("mood-bubble");
+  const reactions={feed:"Mmm, çok lezzetli! 🍼",sleep:"Tatlı rüyalar… 😴",bath:"Mis gibi oldum! 🫧",play:"Yaşasın, oyun zamanı! 🧸",doctor:"Kontrolüm tamam! 💗",toilet:"Oh, şimdi rahatım! ✨"};
+  if(bubble&&reactions[careMotion])bubble.textContent=reactions[careMotion];
+ });
  scene.registerBeforeRender(()=>{
   const t=performance.now(),p=Math.min(1,(t-tapStarted)/520),bounce=tapStarted&&p<1?Math.sin(p*Math.PI)*.22:0;
-  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce;baby.rotation.z=Math.sin(t*.0011)*.018;baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;
+  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce+(t<careMotionUntil&&careMotion==="sleep"?-.035:0);baby.rotation.z=Math.sin(t*.0011)*.018+(t<careMotionUntil&&careMotion==="play"?Math.sin(t*.012)*.045:0);baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;\n  arms.forEach((arm,i)=>{const base=i===0?-.55:.55;arm.rotation.z=base+(t<careMotionUntil?(careMotion==="feed"?.22:careMotion==="play"?Math.sin(t*.012)*.3:careMotion==="bath"?.12:0):0);});
   if(t>blinkAt){blinkUntil=t+130;blinkAt=t+2600+Math.random()*1800;}
   eyeParts.forEach(e=>{e.scaling.y=t<blinkUntil?.12:1.2;});
  });
