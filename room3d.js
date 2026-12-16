@@ -101,7 +101,7 @@
  // The procedural baby remains as a safe fallback until the real model loads successfully.
  let realisticBaby=null;
  const REAL_BABY_URL="https://cdn.mint.gg/owned-artifacts/4234688ceb87f78d5dc12d8f8166ae783be99b8afbf6711187c35e76065612c4";
- B.SceneLoader.ImportMeshAsync("", "https://cdn.mint.gg/owned-artifacts/", "4234688ceb87f78d5dc12d8f8166ae783be99b8afbf6711187c35e76065612c4", scene).then(result=>{
+ B.SceneLoader.ImportMeshAsync("", "", REAL_BABY_URL, scene, undefined, ".glb").then(result=>{
   const meshes=result.meshes.filter(m=>m!==result.meshes[0]&&m.getTotalVertices?.()>0);
   if(!meshes.length)throw new Error("GLB file contained no renderable meshes");
   realisticBaby=new B.TransformNode("realistic baby model",scene);
