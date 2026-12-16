@@ -97,6 +97,24 @@
  for(const x of [-.62,.62]){const arm=part(B.MeshBuilder.CreateCapsule("baby arm",{height:.78,radius:.14},scene),x,.95,.02);arm.rotation.z=x<0?-.55:.55;arm.material=M.skin;arms.push(arm);hands.push(part(ball("baby hand",.23,x*1.25,.58,.2,M.skin),x*1.25,.58,.2));}
  for(const x of [-.32,.32]){const foot=part(ball("baby foot",.4,x,.27,.32,M.skin),x,.27,.32);foot.scaling.set(1,.65,1.2);}
  for(let i=0;i<5;i++){const curl=part(ball("baby hair curl",.13,-.48+i*.24,2.55,.18,M.hair),-.48+i*.24,2.55,.18);curl.scaling.set(1,.8,.8);}
+ // Real character pipeline: load the textured CC0 GLB asset when it is present.
+ // The procedural baby remains as a safe fallback until the real model loads successfully.
+ let realisticBaby=null;
+ const REAL_BABY_URL="./assets/baby-realistic.glb";
+ B.SceneLoader.ImportMeshAsync("", "./assets/", "baby-realistic.glb", scene).then(result=>{
+  const meshes=result.meshes.filter(m=>m!==result.meshes[0]);
+  if(!meshes.length)throw new Error("GLB file contained no renderable meshes");
+  realisticBaby=new B.TransformNode("realistic baby model",scene);
+  meshes.forEach(m=>{m.parent=realisticBaby;});
+  realisticBaby.position.set(.05,.08,.48);
+  realisticBaby.scaling.setAll(1.05);
+  const bounds=meshes.reduce((acc,m)=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;acc.min=B.Vector3.Minimize(acc.min,b.minimumWorld);acc.max=B.Vector3.Maximize(acc.max,b.maximumWorld);return acc;},{min:new B.Vector3(Infinity,Infinity,Infinity),max:new B.Vector3(-Infinity,-Infinity,-Infinity)});
+  const center=bounds.min.add(bounds.max).scale(.5);
+  realisticBaby.position.x-=center.x;realisticBaby.position.z-=center.z;
+  realisticBaby.position.y+=Math.max(0,-bounds.min.y*1.05);
+  baby.setEnabled(false);
+  console.info("Minik Aile: textured realistic GLB baby loaded.",REAL_BABY_URL);
+ }).catch(error=>console.warn("Realistic baby GLB not installed yet; procedural fallback remains active.",error));
  // Wearable outfit: visible 3D mesh, toggled from the shared Supabase room state.
  const outfitRoot=new B.TransformNode("wearable outfit group",scene);outfitRoot.parent=baby;outfitRoot.setEnabled(false);
  const outfit=B.MeshBuilder.CreateCylinder("wearable pink dress",{height:.92,diameterTop:.76,diameterBottom:1.08,tessellation:48},scene);outfit.parent=outfitRoot;outfit.position.set(0,.78,.025);outfit.material=M.rose;
