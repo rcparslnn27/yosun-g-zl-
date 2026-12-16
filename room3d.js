@@ -18,8 +18,8 @@
  catch(error){console.warn("Babylon.js başlatılamadı:",error);showFallback();return;}
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.96,.91,.92,1);
  // Camera is deliberately placed on the open/front side of the room. No user camera input.
- const camera=new B.ArcRotateCamera("fixedNurseryCamera",Math.PI/2,1.18,9.6,new B.Vector3(0,1.45,0),scene);
- camera.inputs.clear();camera.lowerRadiusLimit=camera.upperRadiusLimit=9.6;camera.lowerAlphaLimit=camera.upperAlphaLimit=Math.PI/2;
+ const camera=new B.ArcRotateCamera("fixedNurseryCamera",0,1.18,9.6,new B.Vector3(0,1.45,0),scene);
+ camera.inputs.clear();camera.lowerRadiusLimit=camera.upperRadiusLimit=9.6;camera.lowerAlphaLimit=camera.upperAlphaLimit=0;
  camera.lowerBetaLimit=camera.upperBetaLimit=1.18;camera.fov=.78;camera.minZ=.1;camera.maxZ=100;camera.attachControl(canvas,false);
  const hemi=new B.HemisphericLight("softAmbient",new B.Vector3(0,1,0),scene);hemi.intensity=.9;
  const key=new B.DirectionalLight("warmWindowLight",new B.Vector3(-.45,-1,-.55),scene);key.position=new B.Vector3(-4,8,6);key.intensity=1.15;
@@ -149,7 +149,8 @@
  });
  scene.registerBeforeRender(()=>{
   const t=performance.now(),p=Math.min(1,(t-tapStarted)/520),bounce=tapStarted&&p<1?Math.sin(p*Math.PI)*.22:0;
-  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce+(t<careMotionUntil&&careMotion==="sleep"?-.035:0);baby.rotation.z=Math.sin(t*.0011)*.018+(t<careMotionUntil&&careMotion==="play"?Math.sin(t*.012)*.045:0);baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;\n  arms.forEach((arm,i)=>{const base=i===0?-.55:.55;arm.rotation.z=base+(t<careMotionUntil?(careMotion==="feed"?.22:careMotion==="play"?Math.sin(t*.012)*.3:careMotion==="bath"?.12:0):0);});
+  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce+(t<careMotionUntil&&careMotion==="sleep"?-.035:0);baby.rotation.z=Math.sin(t*.0011)*.018+(t<careMotionUntil&&careMotion==="play"?Math.sin(t*.012)*.045:0);baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;
+  arms.forEach((arm,i)=>{const base=i===0?-.55:.55;arm.rotation.z=base+(t<careMotionUntil?(careMotion==="feed"?.22:careMotion==="play"?Math.sin(t*.012)*.3:careMotion==="bath"?.12:0):0);});
   if(t>blinkAt){blinkUntil=t+130;blinkAt=t+2600+Math.random()*1800;}
   eyeParts.forEach(e=>{e.scaling.y=t<blinkUntil?.12:1.2;});
  });
