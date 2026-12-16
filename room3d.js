@@ -100,21 +100,24 @@
  // Real character pipeline: load the textured CC0 GLB asset when it is present.
  // The procedural baby remains as a safe fallback until the real model loads successfully.
  let realisticBaby=null;
- const REAL_BABY_URL="./assets/baby-realistic.glb";
- B.SceneLoader.ImportMeshAsync("", "./assets/", "baby-realistic.glb", scene).then(result=>{
-  const meshes=result.meshes.filter(m=>m!==result.meshes[0]);
+ const REAL_BABY_URL="https://cdn.mint.gg/owned-artifacts/4234688ceb87f78d5dc12d8f8166ae783be99b8afbf6711187c35e76065612c4";
+ B.SceneLoader.ImportMeshAsync("", "https://cdn.mint.gg/owned-artifacts/", "4234688ceb87f78d5dc12d8f8166ae783be99b8afbf6711187c35e76065612c4", scene).then(result=>{
+  const meshes=result.meshes.filter(m=>m!==result.meshes[0]&&m.getTotalVertices?.()>0);
   if(!meshes.length)throw new Error("GLB file contained no renderable meshes");
   realisticBaby=new B.TransformNode("realistic baby model",scene);
   meshes.forEach(m=>{m.parent=realisticBaby;});
   realisticBaby.position.set(.05,.08,.48);
-  realisticBaby.scaling.setAll(1.05);
-  const bounds=meshes.reduce((acc,m)=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;acc.min=B.Vector3.Minimize(acc.min,b.minimumWorld);acc.max=B.Vector3.Maximize(acc.max,b.maximumWorld);return acc;},{min:new B.Vector3(Infinity,Infinity,Infinity),max:new B.Vector3(-Infinity,-Infinity,-Infinity)});
+  realisticBaby.scaling.setAll(.46);
+  meshes.forEach(m=>m.computeWorldMatrix(true));
+  const bounds=meshes.reduce((acc,m)=>{const b=m.getBoundingInfo().boundingBox;acc.min=B.Vector3.Minimize(acc.min,b.minimumWorld);acc.max=B.Vector3.Maximize(acc.max,b.maximumWorld);return acc;},{min:new B.Vector3(Infinity,Infinity,Infinity),max:new B.Vector3(-Infinity,-Infinity,-Infinity)});
   const center=bounds.min.add(bounds.max).scale(.5);
-  realisticBaby.position.x-=center.x;realisticBaby.position.z-=center.z;
-  realisticBaby.position.y+=Math.max(0,-bounds.min.y*1.05);
+  realisticBaby.position.x-=center.x;
+  realisticBaby.position.z-=center.z;
+  realisticBaby.position.y+=Math.max(0,-bounds.min.y*.46);
   baby.setEnabled(false);
+  window.MINIK_AILE_3D.realisticBaby=realisticBaby;
   console.info("Minik Aile: textured realistic GLB baby loaded.",REAL_BABY_URL);
- }).catch(error=>console.warn("Realistic baby GLB not installed yet; procedural fallback remains active.",error));
+ }).catch(error=>console.warn("Realistic baby model could not be loaded; procedural fallback remains active.",error));
  // Wearable outfit: visible 3D mesh, toggled from the shared Supabase room state.
  const outfitRoot=new B.TransformNode("wearable outfit group",scene);outfitRoot.parent=baby;outfitRoot.setEnabled(false);
  const outfit=B.MeshBuilder.CreateCylinder("wearable pink dress",{height:.92,diameterTop:.76,diameterBottom:1.08,tessellation:48},scene);outfit.parent=outfitRoot;outfit.position.set(0,.78,.025);outfit.material=M.rose;
