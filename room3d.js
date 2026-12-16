@@ -155,7 +155,7 @@
  let tapStarted=0,blinkAt=performance.now()+2200,blinkUntil=0;
  scene.onPointerObservable.add(info=>{
   if(info.type!==B.PointerEventTypes.POINTERPICK||!info.pickInfo?.hit)return;
-  const mesh=info.pickInfo.pickedMesh;if(mesh&&(mesh===baby||mesh.parent===baby||mesh.isDescendantOf?.(baby))){
+  const mesh=info.pickInfo.pickedMesh;if(mesh&&(mesh===baby||mesh.parent===baby||mesh.isDescendantOf?.(baby)||mesh===realisticBaby||mesh.parent===realisticBaby||mesh.isDescendantOf?.(realisticBaby))){
    tapStarted=performance.now();const bubble=document.getElementById("mood-bubble");
    if(bubble)bubble.textContent=["Hihihi! 💗","Bana mı dokundun? 🥰","Çok mutluyum! ✨"][Math.floor(Math.random()*3)];
    if(typeof window.MINIK_AILE_REACT==="function")window.MINIK_AILE_REACT();
@@ -170,7 +170,7 @@
  });
  scene.registerBeforeRender(()=>{
   const t=performance.now(),p=Math.min(1,(t-tapStarted)/520),bounce=tapStarted&&p<1?Math.sin(p*Math.PI)*.22:0;
-  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce+(t<careMotionUntil&&careMotion==="sleep"?-.035:0);baby.rotation.z=Math.sin(t*.0011)*.018+(t<careMotionUntil&&careMotion==="play"?Math.sin(t*.012)*.045:0);baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;
+  baby.position.y=.08+Math.sin(t*.0016)*.025+bounce+(t<careMotionUntil&&careMotion==="sleep"?-.035:0);baby.rotation.z=Math.sin(t*.0011)*.018+(t<careMotionUntil&&careMotion==="play"?Math.sin(t*.012)*.045:0);baby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;if(realisticBaby){realisticBaby.position.y=.08+Math.sin(t*.0016)*.025+bounce+(t<careMotionUntil&&careMotion==="sleep"?-.035:0);realisticBaby.rotation.z=Math.sin(t*.0011)*.018+(t<careMotionUntil&&careMotion==="play"?Math.sin(t*.012)*.045:0);realisticBaby.rotation.y=tapStarted&&p<1?Math.sin(p*Math.PI)*.12:0;}
   arms.forEach((arm,i)=>{const base=i===0?-.55:.55;arm.rotation.z=base+(t<careMotionUntil?(careMotion==="feed"?.22:careMotion==="play"?Math.sin(t*.012)*.3:careMotion==="bath"?.12:0):0);});
   if(t>blinkAt){blinkUntil=t+130;blinkAt=t+2600+Math.random()*1800;}
   eyeParts.forEach(e=>{e.scaling.y=t<blinkUntil?.12:1.2;});
