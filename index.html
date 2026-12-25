@@ -1,22 +1,28 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0D0818">
-<title>WEB CİZİM AI · Müşteri Bul</title><link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020">
+<meta name="description" content="WEB CİZİM AI ile web sitesi ihtimali yüksek işletmeleri keşfet, Instagram hesaplarını araştır ve kişisel tanıtım mesajı hazırla.">
+<title>WEB CİZİM AI | Müşteri Keşif Merkezi</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="finder-main">
-<header><div><div class="cap">WEB CİZİM AI</div><h1>Müşteri Bul</h1><p class="muted">Web sitesi olmayan işletmeleri keşfet, Instagram hesaplarını araştır ve kişiye özel tanıtım mesajı hazırla.</p></div></header>
-<section class="panel finderbox">
-<div class="twocol">
-<label>Şehir<input id="findCity" value="Gaziantep" placeholder="Örn. Şanlıurfa"></label>
-<label>Sektör<select id="findSector"><option value="cafe">Kafe / restoran</option><option value="beauty">Güzellik salonu</option><option value="car">Oto yıkama / detailing</option><option value="hotel">Otel / pansiyon</option><option value="shop">Mağaza</option><option value="dentist">Diş kliniği</option><option value="photographer">Fotoğrafçı</option></select></label>
-</div>
-<button class="primary" id="findBusinesses">Web sitesi olmayan müşterileri bul</button>
-<p class="muted" id="findStatus">İşletmeler açık harita kayıtlarından aranır. Sonuçlar doğrulanmadan kesin bilgi kabul edilmemelidir.</p>
+<div class="app-shell">
+<aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">W</span><span>WEB CİZİM<small>AI · PROSPECT DISCOVERY</small></span></a>
+<div class="side-label">MÜŞTERİ GELİŞTİRME</div><a class="side-link active" href="#discover"><span>⌕</span> Müşteri keşfet</a><a class="side-link" href="#how"><span>✦</span> Nasıl çalışır?</a>
+<div class="sidebar-bottom"><div class="live-dot"></div><span>Keşif motoru hazır</span><small>WEB CİZİM AI · 1.0</small></div></aside>
+<main class="main" id="discover">
+<header class="topbar"><div><div class="eyebrow">AI-POWERED PROSPECTING</div><h1>Müşteri Keşif Merkezi</h1><p>Web sitesi ihtimali yüksek işletmeleri bul. Instagram hesaplarını araştır. İlk teması güçlü yap.</p></div><div class="top-chip"><span></span> PROSPECT ENGINE</div></header>
+<section class="welcome"><div><div class="eyebrow">BUGÜNÜN HEDEFİ</div><h2>Yeni müşterilerini <em>keşfet.</em></h2><p>Şehir ve sektör belirle. Sistem açık işletme kayıtlarını tarasın, web sitesi bilgisi bulunmayanları öne çıkarsın ve her işletme için ulaşım bağlantıları oluştursun.</p></div><div class="welcome-icon">⌕</div></section>
+<section class="search-panel">
+<div class="section-head"><div><div class="eyebrow">01 / HEDEF KİTLE</div><h2>İşletme araması</h2><p>İhtiyaç duyduğun bölgeyi ve müşteri türünü seç.</p></div><div class="source-pill">OPEN DATA SEARCH</div></div>
+<div class="search-grid"><label class="field"><span>Şehir veya ilçe</span><input id="city" value="Gaziantep" placeholder="Örn. Şanlıurfa, Gaziantep / Şahinbey"></label><label class="field"><span>İşletme sektörü</span><select id="sector"><option value="cafe">Kafe, restoran ve pastane</option><option value="beauty">Güzellik, kuaför ve bakım</option><option value="car">Oto yıkama ve detailing</option><option value="hotel">Otel, pansiyon ve konaklama</option><option value="retail">Mağaza ve perakende</option><option value="dentist">Diş kliniği ve sağlık</option><option value="photo">Fotoğrafçı ve organizasyon</option><option value="fitness">Spor salonu ve fitness</option><option value="realestate">Emlak ofisi</option><option value="education">Kurs ve eğitim merkezi</option><option value="vet">Veteriner kliniği</option></select></label><label class="field"><span>Sonuç limiti</span><select id="limit"><option value="30">30 işletme</option><option value="60" selected>60 işletme</option><option value="100">100 işletme</option></select></label></div>
+<div class="search-actions"><button class="primary" id="searchBtn"><span>⌕</span> Potansiyel müşterileri bul</button><span class="hint">Yalnızca web sitesi alanı boş olan açık harita kayıtları listelenir.</span></div>
+<div class="progress-wrap" id="progress" hidden><div class="progress-bar"><i></i></div><span id="progressText">İşletmeler taranıyor…</span></div>
 </section>
-<div id="foundBusinesses"></div>
-<footer class="muted">WEB CİZİM AI · Müşteri keşif aracı</footer>
-</main>
-<script src="app.js"></script>
-</body></html>
+<section class="results-section" id="resultsSection" hidden><div class="results-head"><div><div class="eyebrow">02 / POTANSİYEL MÜŞTERİLER</div><h2>Keşfedilen işletmeler <span id="resultCount">0</span></h2><p id="resultSummary">Web sitesi kaydı bulunmayan işletmeler.</p></div><div class="export-actions"><button class="secondary" id="copyAll">Listeyi kopyala</button><button class="secondary" id="exportCsv">Excel / CSV indir</button></div></div>
+<div class="results-toolbar"><span id="sourceInfo">Kaynak: OpenStreetMap</span><label class="mini-search">⌕ <input id="filterResults" placeholder="İşletme adı veya mahalle ara"></label></div>
+<div class="results-grid" id="results"></div>
+<div class="disclaimer"><b>Veri doğruluğu:</b> “Web sitesi kaydı yok” ifadesi, işletmenin kesinlikle web sitesi olmadığı anlamına gelmez; yalnızca açık harita kaydında site adresi bulunmadığını belirtir. Instagram arama bağlantıları da hesabı doğrulamaz. Mesaj göndermeden önce işletmeyi ve profili kontrol et.</div></section>
+<section class="how" id="how"><div class="eyebrow">İŞ AKIŞI</div><h2>Keşiften müşteri görüşmesine</h2><div class="how-grid"><article><b>01</b><h3>İşletmeleri keşfet</h3><p>Şehir ve sektör seçerek açık işletme kayıtlarını tara.</p></article><article><b>02</b><h3>Instagram'ı araştır</h3><p>Bulunan profil bağlantısını aç veya işletmeye özel Instagram araması yap.</p></article><article><b>03</b><h3>İlk teması hazırla</h3><p>İşletmenin adına ve sektörüne göre kişisel tanıtım mesajını oluştur, düzenle ve kopyala.</p></article></div></section>
+<footer>WEB CİZİM AI <span>·</span> Müşteri keşfi için tasarlandı.</footer>
+</main></div><script src="app.js"></script></body></html>
