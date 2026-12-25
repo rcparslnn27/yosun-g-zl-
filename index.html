@@ -1,97 +1,12 @@
 <!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fff4f5">
-  <meta name="description" content="İki kişilik sevimli bebek büyütme simülasyonu.">
-  <title>Minik Aile — Birlikte büyütelim</title>
-  <link rel="stylesheet" href="styles.css?v=inventory-equipped-3">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.babylonjs.com/babylon.js"></script>
-  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
-</head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Minik Aile ana sayfa"><span class="brand-mark">♡</span><span>minik aile</span></a>
-    <div class="top-actions"><span id="connection" class="connection"><i></i> Bağlantı bekleniyor</span><button id="sound-toggle" class="icon-btn" type="button" aria-label="Ses">♫</button></div>
-  </header>
-  <main class="shell">
-    <section id="welcome" class="welcome panel">
-      <div class="welcome-art"><div class="sun">✦</div><div class="cloud">☁</div><div class="crib">🧸</div><div class="heart h1">♥</div><div class="heart h2">♥</div></div>
-      <div class="welcome-copy">
-        <span class="eyebrow">İKİNİZİN KÜÇÜK DÜNYASI</span>
-        <h1>Birlikte büyütmeye<br><em>hazır mısınız?</em></h1>
-        <p>Bir bebeğiniz olsun. Ona isim verin, ihtiyaçlarıyla ilgilenin ve ilk anılarını birlikte biriktirin.</p>
-        <div class="setup-grid">
-          <label class="field-label">Bebeğinizin adı<input id="baby-name" maxlength="24" placeholder="Örn. Papatya" autocomplete="off"></label>
-          <button id="create-family" class="primary-btn" type="button">Ailemizi oluştur <span>→</span></button>
-        </div>
-        <div class="join-line"><span>Zaten bir davet kodunuz var mı?</span><div class="join-controls"><input id="invite-code" maxlength="8" placeholder="8 haneli kod" autocomplete="off"><button id="join-family" class="text-btn" type="button">Aileye katıl</button></div></div>
-        <p id="welcome-error" class="error" role="alert"></p>
-      </div>
-    </section>
-
-    <section id="game" class="game hidden">
-      <div class="game-heading"><div><span class="eyebrow">BİRLİKTE BÜYÜYORUZ</span><h1 id="greeting">Minik aileniz</h1><p id="family-subtitle">Her küçük an, güzel bir anı.</p></div><div class="coin-pill">✦ <b id="coins">0</b> yıldız</div></div>
-      <div class="dashboard">
-        <section class="baby-card panel">
-          <div class="baby-sky nursery-room" aria-label="Bebeğinizin odası">
-            <div class="nursery-wall"></div><div class="nursery-window"><span>☀️</span></div><div class="nursery-shelf"><span>🧸</span><span>📚</span><span>🌼</span></div>
-            <div class="nursery-lamp">💡</div><div class="nursery-plant">🪴</div><div class="nursery-floor"></div>
-            <div class="nursery-rug"></div><div class="nursery-crib"><span>♡</span></div>
-            <div id="nursery-props" class="nursery-props" aria-live="polite"></div>
-            <div class="baby-avatar baby-avatar-fallback" id="baby-avatar" role="button" tabindex="0" aria-label="Bebeğe dokun, tepki versin">👶🏻</div>
-            <canvas id="nursery-3d" aria-label="3 boyutlu bebek odası"></canvas>
-            <span id="baby-outfit" class="baby-outfit" aria-hidden="true"></span>
-            <div class="mood-bubble" id="mood-bubble" aria-live="polite">😊 Çok mutluyum!</div>
-            <div class="room-tap-hint">Bebeğine dokun ♡</div>
-          </div>
-          <div class="baby-info"><span id="stage" class="stage-pill">Yenidoğan</span><h2 id="baby-title">Minik bebeğiniz</h2><p id="baby-age">Birlikte geçirdiğiniz ilk gün</p><div class="parents"><span>♡</span><span id="parent-count">1 ebeveyn bağlı</span></div><div class="growth-track"><div class="growth-track-head"><span id="growth-note">Minik yolculuğunuz başladı.</span><b>GELİŞİM</b></div><div class="growth-meter"><i id="growth-progress" style="width:0%"></i></div><p id="growth-progress-label" class="growth-next">Bir sonraki aşamaya hazırlanıyor…</p></div></div>
-          <div id="birthday-banner" class="birthday-banner hidden" aria-live="polite"><span class="birthday-cake">🎂</span><div><b id="birthday-title">Doğum günün kutlu olsun!</b><p id="birthday-message">Nice mutlu yıllara!</p></div><span class="birthday-confetti">✨</span></div>
-          <div class="baby-actions">
-            <button class="action-btn" data-action="feed"><span>🍼</span><b>Besle</b><small>+Tokluk</small></button>
-            <button class="action-btn" data-action="sleep"><span>🌙</span><b>Uyut</b><small>+Enerji</small></button>
-            <button class="action-btn" data-action="bath"><span>🛁</span><b>Banyo</b><small>+Temizlik</small></button>
-            <button class="action-btn" data-action="play"><span>🧸</span><b>Oyna</b><small>+Mutluluk</small></button>
-            <button class="action-btn" data-action="doctor"><span>🩺</span><b>Kontrol</b><small>+Sağlık</small></button>
-            <button class="action-btn" data-action="toilet"><span>🧼</span><b>Altını temizle</b><small>Bezini değiştir</small></button>
-          </div>
-          <p id="action-message" class="action-message" aria-live="polite">Bebeğiniz sizin ilginizi bekliyor. ♡</p>
-          <button id="mood-preview" class="mood-preview-btn" type="button">♡ Tepkileri dene</button>
-        </section>
-        <aside class="side-column">
-          <section class="needs-card panel"><div class="section-title"><div><span class="eyebrow">GÜNLÜK BAKIM</span><h2>İhtiyaçları</h2></div><span class="status-heart">♡</span></div>
-            <div class="need"><div class="need-head"><span>🍼 Tokluk</span><b id="hunger-value">80%</b></div><div class="meter"><i id="hunger-bar" style="width:80%"></i></div></div>
-            <div class="need"><div class="need-head"><span>⚡ Enerji</span><b id="energy-value">80%</b></div><div class="meter energy"><i id="energy-bar" style="width:80%"></i></div></div>
-            <div class="need"><div class="need-head"><span>🫧 Temizlik</span><b id="hygiene-value">80%</b></div><div class="meter hygiene"><i id="hygiene-bar" style="width:80%"></i></div></div>
-            <div class="need"><div class="need-head"><span>💗 Mutluluk</span><b id="happiness-value">90%</b></div><div class="meter happiness"><i id="happiness-bar" style="width:90%"></i></div></div>
-            <div class="need"><div class="need-head"><span>🌱 Sağlık</span><b id="health-value">100%</b></div><div class="meter health"><i id="health-bar" style="width:100%"></i></div></div>
-            <div class="need"><div class="need-head"><span>🧼 Bez temizliği</span><b id="toilet-value">95%</b></div><div class="meter toilet"><i id="toilet-bar" style="width:95%"></i></div></div>
-          </section>
-          <section class="family-card panel"><div class="section-title"><div><span class="eyebrow">BİZİM AİLEMİZ</span><h2>Birlikte oynayın</h2></div>♡</div><p>Bu kodu sevgilinle paylaş, aynı bebeğe iki telefondan bakın.</p><div class="invite-box"><code id="invite-display">••••••••</code><button id="copy-invite" class="copy-btn" type="button">Kopyala</button></div><div id="partner-status" class="partner-status">İkinci ebeveyn bekleniyor…</div></section>
-        </aside>
-      </div>
-      <section class="room-shop-grid">
-        <section class="room-card panel">
-          <div class="section-title"><div><span class="eyebrow">MİNİK DÜNYAMIZ</span><h2>Bebek odası</h2></div><span class="memory-icon">🏡</span></div>
-          <div class="nursery-scene"><div class="nursery-window">☀️</div><div class="nursery-cloud">☁️</div><div id="room-items" class="room-items"></div></div>
-          <p class="room-hint">Mağazadan aldığın eşyaları buraya yerleştir. ♡</p>
-        </section>
-        <section class="shop-card panel">
-          <div class="section-title"><div><span class="eyebrow">YILDIZLARINI HARCAMAYA HAZIR MISIN?</span><h2>Minik mağaza</h2></div><span class="memory-icon">🛍️</span></div>
-          <div id="shop-items" class="shop-items"></div>
-        </section>
-      </section>
-      <section class="memories panel"><div class="section-title"><div><span class="eyebrow">KÜÇÜK MUTLULUKLAR</span><h2>Anı defterimiz</h2></div><span class="memory-icon">📖</span></div><div id="memories-list" class="memories-list"><div class="empty-memory">İlk anınız burada yer alacak. Bebeğinizle ilgilenmeye başlayın! ✨</div></div></section>
-      <button id="leave-family" class="leave-btn" type="button">Bu cihazdan çıkış yap</button>
-    </section>
-    <footer>Minik Aile <span>•</span> İki kalp, bir minik dünya ♡</footer>
-  </main>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="config.js"></script>
-  <script src="app.js?v=care-3d-1"></script>
-  <script src="room3d.js?v=realistic-baby-2"></script>
-</body>
-</html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0D0818"><title>WEB CİZİM AI</title><link rel="stylesheet" href="ai/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><aside class="side"><a class="logo" href="#"><b>W</b><span>WEB CİZİM<small>AI SALES DESK</small></span></a><p class="cap">ÇALIŞMA ALANI</p><button class="nav active" data-tab="home">▦ Genel Bakış</button><button class="nav" data-tab="leads">◎ Müşteri Adayları</button><button class="nav" data-tab="approvals">✉ Mesaj Onayları <i id="pending">0</i></button><button class="nav" data-tab="settings">⚙ Ayarlar</button><div class="sidefoot"><span id="dbstate">● Yerel demo modu</span><small>WEB CİZİM AI · MVP 0.1</small></div></aside>
+<main><header><div><small class="cap">SATIŞ OPERASYON MERKEZİ</small><h1 id="title">Genel Bakış</h1></div><button class="primary" id="newLead">+ Aday ekle</button></header>
+<section id="home" class="tab show"><div class="hero"><small class="cap">BUGÜNÜN ODAĞI</small><h2>Sen tasarıma odaklan.<br><em>Müşteri fırsatlarını</em> biz düzenleyelim.</h2><p>Adayları kaydet, kişiselleştirilmiş mesaj taslağı oluştur ve göndermeden önce onayla.</p></div><div class="stats"><article><small>Toplam aday</small><b id="sLeads">0</b></article><article><small>Onay bekleyen mesaj</small><b id="sPending">0</b></article><article><small>Yanıt veren</small><b id="sReplied">0</b></article><article><small>Kazanılan müşteri</small><b id="sWon">0</b></article></div><div class="panel"><div class="panelhead"><h3>Son müşteri adayları</h3><button class="link" data-open="leads">Tümünü gör →</button></div><div id="recent"></div></div><div class="notice">Güvenli çalışma: İlk mesajı sen kontrol eder ve Instagram üzerinden kendin gönderirsin. Otomatik toplu DM veya izinsiz hesap erişimi yoktur.</div></section>
+<section id="leads" class="tab"><div class="intro"><div><h2>Müşteri adayları</h2><p>İşletmeleri ekle, ihtiyacı değerlendir ve satış aşamasını takip et.</p></div><button class="primary" id="newLead2">+ Yeni aday</button></div><div class="filters"><input id="search" placeholder="İşletme, sektör veya şehir ara"><select id="filter"><option value="">Tüm aşamalar</option><option>Yeni</option><option>Uygun aday</option><option>Mesaj hazır</option><option>İletişim kuruldu</option><option>Yanıt verdi</option><option>Satış</option><option>Uygun değil</option></select></div><div class="tablebox"><table><thead><tr><th>İŞLETME</th><th>SEKTÖR / ŞEHİR</th><th>WEB SİTESİ</th><th>AŞAMA</th><th>İŞLEM</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="approvals" class="tab"><div class="intro"><div><h2>Mesaj onayları</h2><p>Hazırlanan mesajları düzenle, kopyala ve onayla. Onay DM göndermez.</p></div></div><div id="drafts"></div></section>
+<section id="settings" class="tab"><div class="intro"><div><h2>Ayarlar</h2><p>Marka bilgilerini, hesap erişimini ve veritabanı bağlantısını yönet.</p></div></div><div class="settings"><article class="panel"><h3>Marka profili</h3><label>Marka adı<input id="brand" value="WEB CİZİM"></label><label>Instagram hesabı<input id="handle" value="@webcizim.ai"></label><label>Teklif<textarea id="offer">İşletmenize özel, mobil uyumlu ve uygun fiyatlı web sitesi tasarımı.</textarea></label><button class="primary" id="saveBrand">Kaydet</button></article><article class="panel"><h3>Hesap ve bulut kayıtları</h3><p class="muted">Müşteri adayları ve mesaj taslakları yalnızca oturum açan hesabına kaydedilir. Kayıt olmak için e-posta doğrulaması gerekebilir.</p><label>E-posta<input id="authEmail" type="email" autocomplete="email" placeholder="ornek@mail.com"></label><label>Şifre<input id="authPassword" type="password" autocomplete="current-password" placeholder="En az 8 karakter"></label><div class="actions"><button class="ghost" id="signUp">Kayıt ol</button><button class="primary" id="signIn">Giriş yap</button><button class="ghost" id="signOut">Çıkış</button></div><p id="authmsg" class="muted">Oturum açılmadı. Yerel demo kayıtları kullanılabilir.</p><div class="divider"></div><h3>Supabase bağlantısı</h3><label>Project URL<input id="sburl" placeholder="https://....supabase.co"></label><label>Publishable / anon key<input id="sbkey" placeholder="sb_publishable_..."></label><button class="primary" id="connect">Bağlantıyı test et</button><p id="sbmsg" class="muted">Proje anahtarları bekleniyor.</p></article></div></section>
+</main>
+<dialog id="leadModal"><form id="leadForm"><div class="modalhead"><h2>Yeni müşteri adayı</h2><button type="button" class="x" data-close>×</button></div><label>İşletme adı *<input name="name" required></label><div class="twocol"><label>Sektör<input name="sector" placeholder="Güzellik salonu"></label><label>Şehir<input name="city" placeholder="Gaziantep"></label></div><label>Instagram profil URL<input name="instagram" type="url" placeholder="https://instagram.com/..."></label><label>Web sitesi URL<input name="website" type="url" placeholder="Yoksa boş bırak"></label><label>Gözlem / ihtiyaç notu<textarea name="notes" placeholder="Örn. Mobil web sitesi bulunmuyor, randevular DM üzerinden."></textarea></label><div class="actions"><button type="button" class="ghost" data-close>Vazgeç</button><button class="primary">Kaydet ve mesaj hazırla</button></div></form></dialog>
+<dialog id="draftModal"><form id="draftForm"><div class="modalhead"><h2 id="draftHeading">Mesajı incele</h2><button type="button" class="x" data-close>×</button></div><p id="draftReason" class="muted"></p><textarea id="draftText" rows="8"></textarea><div class="actions"><button type="button" class="ghost" id="copy">Metni kopyala</button><button type="button" class="ghost" id="reject">Reddet</button><button class="primary" id="approve">Onayla</button></div><p class="muted">Onay yalnızca gönderime hazır olarak işaretler. Instagram'a otomatik gönderim yapılmaz.</p></form></dialog>
+<script src="ai/config.js"></script><script src="ai/app.js"></script></body></html>
