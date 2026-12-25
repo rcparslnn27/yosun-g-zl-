@@ -1,32 +1,121 @@
-(()=> {
+(()=>{'use strict';
 const $=s=>document.querySelector(s);
-const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sectorMap={cafe:{label:'Kafe / restoran',filter:'amenity~"cafe|restaurant|fast_food|bar"'},beauty:{label:'Güzellik salonu',filter:'shop~"beauty|hairdresser|cosmetics"'},car:{label:'Oto yıkama / detailing',filter:'amenity~"car_wash"'},hotel:{label:'Otel / pansiyon',filter:'tourism~"hotel|guest_house|hostel"'},shop:{label:'Mağaza',filter:'shop~".+"'},dentist:{label:'Diş kliniği',filter:'healthcare~"dentist|clinic"'},photographer:{label:'Fotoğrafçı',filter:'shop~"photo|photographer"'}};
-function makeMessage(b){return 'Merhaba '+b.name+'! 👋\n\n'+b.city+' bölgesindeki '+b.sector.toLocaleLowerCase('tr')+' işletmenizi incelerken size ulaşmak istedim. İşletmenizin internette daha profesyonel görünmesi ve müşterilerin size daha kolay ulaşabilmesi için mobil uyumlu, size özel bir web sitesi hazırlayabiliriz.\n\nDilerseniz işletmenize özel ücretsiz bir demo taslağı hazırlayıp gösterebilirim. İlginizi çeker mi?\n\nİyi çalışmalar,\nWEB CİZİM · @webcizim.ai'}
-async function findBusinesses(){
- const city=$('#findCity').value.trim(),sector=$('#findSector').value,box=$('#foundBusinesses'),status=$('#findStatus');
- if(!city){status.textContent='Lütfen şehir gir.';return}
- box.innerHTML='';status.textContent='İşletmeler aranıyor…';$('#findBusinesses').disabled=true;
- try{
-  const geo=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city+', Türkiye')).then(r=>{if(!r.ok)throw Error('Şehir araması başarısız');return r.json()});
-  if(!geo.length)throw Error('Şehir bulunamadı. İl adını kontrol et.');
-  const [south,north,west,east]=geo[0].boundingbox.map(Number),f=sectorMap[sector].filter;
-  const query='[out:json][timeout:25];(node['+f+'][name]('+south+','+west+','+north+','+east+');way['+f+'][name]('+south+','+west+','+north+','+east+');relation['+f+'][name]('+south+','+west+','+north+','+east+'););out center tags 100;';
-  const result=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'text/plain'},body:query}).then(r=>{if(!r.ok)throw Error('Harita veri servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.');return r.json()});
-  const seen=new Set(),items=result.elements.filter(x=>x.tags?.name&&!seen.has(x.tags.name.toLocaleLowerCase('tr'))&&seen.add(x.tags.name.toLocaleLowerCase('tr'))).map(x=>{
-   const t=x.tags,website=t.website||t['contact:website']||'',instagram=t['contact:instagram']||t.instagram||'';
-   return {name:t.name,sector:sectorMap[sector].label,city,website:website?(website.startsWith('http')?website:'https://'+website):'',instagram:instagram?(instagram.startsWith('http')?instagram:'https://instagram.com/'+instagram.replace(/^@/,'')):'',address:[t['addr:street'],t['addr:housenumber'],t['addr:suburb']].filter(Boolean).join(' '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
-  }).filter(b=>!b.website);
-  if(!items.length){status.textContent='Bu şehir ve sektörde web sitesi kaydı olmayan işletme bulunamadı. Başka şehir veya sektör dene.';return}
-  box.innerHTML=items.map((b,i)=>'<article class="draftcard prospect"><div><b>'+esc(b.name)+'</b><p>'+esc(b.sector)+' · '+esc(b.city)+'</p><p><b>Web sitesi:</b> <span class="status">Harita kaydında bulunamadı</span></p><p><b>Instagram:</b> '+(b.instagram?'<a target="_blank" rel="noopener" href="'+esc(b.instagram)+'">Profili aç ↗</a>':'<a target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('site:instagram.com "'+b.name+'" "'+b.city+'"')+'">Instagram hesabını ara ↗</a>')+'</p><p class="muted">'+esc(b.address||'Adres kaydı yok')+' · <a target="_blank" rel="noopener" href="'+esc(b.osm)+'">Harita kaydı</a></p></div><button class="primary" data-message="'+i+'">Kişiye özel mesaj hazırla</button><div class="message-area" id="message-'+i+'" hidden><textarea readonly rows="7">'+esc(makeMessage(b))+'</textarea><button class="ghost" data-copy="'+i+'">Mesajı kopyala</button></div></article>').join('');
-  window._prospects=items;
-  status.textContent=items.length+' işletme bulundu. Web sitesi bilgisi yalnızca OpenStreetMap kaydına göredir; kayıtta olmaması kesinlikle sitesi olmadığı anlamına gelmez.';
- }catch(err){status.textContent='Arama hatası: '+err.message}
- finally{$('#findBusinesses').disabled=false}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sectors={
+ cafe:{label:'Kafe / restoran',filter:'amenity~"cafe|restaurant|fast_food|bar|ice_cream"'},
+ beauty:{label:'Güzellik / kuaför',filter:'shop~"beauty|hairdresser|cosmetics"'},
+ car:{label:'Oto yıkama / detailing',filter:'amenity~"car_wash"'},
+ hotel:{label:'Otel / pansiyon',filter:'tourism~"hotel|guest_house|hostel|motel"'},
+ retail:{label:'Mağaza / perakende',filter:'shop~"clothes|shoes|furniture|electronics|gift|jewelry|mobile_phone|supermarket"'},
+ dentist:{label:'Diş / sağlık kliniği',filter:'healthcare~"dentist|clinic"'},
+ photo:{label:'Fotoğrafçı / organizasyon',filter:'shop~"photo|photographer"'},
+ fitness:{label:'Spor salonu / fitness',filter:'leisure~"fitness_centre|sports_centre"'},
+ realestate:{label:'Emlak ofisi',filter:'office~"estate_agent"'},
+ education:{label:'Kurs / eğitim merkezi',filter:'amenity~"language_school|driving_school|college|school"'},
+ vet:{label:'Veteriner kliniği',filter:'amenity~"veterinary"'}
+};
+let prospects=[];
+const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
+const norm=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
+function searchLinks(b){
+ const q='"'+b.name+'" "'+b.city+'"';
+ return {
+  instagram:'https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+q),
+  instagramAlt:'https://www.bing.com/search?q='+encodeURIComponent('site:instagram.com '+q),
+  maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.city),
+  website:'https://www.google.com/search?q='+encodeURIComponent(q+' resmi web sitesi')
+ };
 }
-$('#findBusinesses').addEventListener('click',findBusinesses);
+function makeMessage(b){
+ return 'Merhaba '+b.name+' yetkilisi! 👋\n\n'+b.city+' bölgesinde '+b.sector.toLocaleLowerCase('tr')+' alanında hizmet verdiğinizi gördüm. İşletmenizin internette daha profesyonel görünmesi, Google üzerinden daha kolay bulunması ve müşterilerinizin hizmetlerinize hızlıca ulaşabilmesi için modern, mobil uyumlu bir web sitesi hazırlıyoruz.\n\nDilerseniz işletmenize özel bir örnek tasarım hazırlayıp ücretsiz olarak gösterebilirim. Böylece nasıl görüneceğini önceden inceleyebilirsiniz.\n\nİyi çalışmalar dilerim.\nWEB CİZİM\nInstagram: @webcizim.ai';
+}
+async function fetchJson(url,opts={},timeout=25000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{const r=await fetch(url,{...opts,signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}
+}
+async function getArea(city){
+ const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tr&q='+encodeURIComponent(city+', Türkiye');
+ const rows=await fetchJson(url,{},15000);
+ if(!rows.length)throw Error('Şehir veya ilçe bulunamadı. İsmi kontrol edip tekrar dene.');
+ // Prefer an administrative boundary when returned; otherwise use the first matching place bounding box.
+ return rows.find(x=>x.class==='boundary'||x.type==='administrative')||rows[0];
+}
+async function overpass(query){
+ let last;
+ for(const endpoint of endpoints){
+  try{return await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:query},35000)}
+  catch(e){last=e}
+ }
+ throw Error('İşletme veri servisleri şu an yanıt vermiyor. Birkaç dakika sonra tekrar dene. '+(last?.name==='AbortError'?'Arama zaman aşımına uğradı.':''));
+}
+function mapElement(x,city,sector){
+ const t=x.tags||{},website=t.website||t['contact:website']||t.url||'';
+ const rawInsta=t['contact:instagram']||t.instagram||'';
+ let instagram='';
+ if(rawInsta){instagram=/^https?:\/\//i.test(rawInsta)?rawInsta:'https://www.instagram.com/'+rawInsta.replace(/^@/,'').replace(/^\//,'')+'/'}
+ return {name:t.name,sector:sector.label,city,website:website?(/^https?:\/\//i.test(website)?website:'https://'+website):'',instagram,address:[t['addr:city'],t['addr:suburb'],t['addr:quarter'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
+}
+function card(b,i){
+ const links=searchLinks(b),msg=makeMessage(b);
+ return '<article class="prospect-card" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="prospect-actions">'+
+ (b.instagram?'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(b.instagram)+'">Instagram profili ↗</a>':'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">Instagram hesabını ara ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramAlt+'">Bing ile ara ↗</a>')+
+ '<a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.maps+'">Haritada bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.website+'">Web sitesini kontrol et ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+esc(b.osm)+'">Kaynak kaydı ↗</a><button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
+}
+function render(){
+ const q=norm($('#filterResults').value);
+ const filtered=prospects.map((b,i)=>({...b,_i:i})).filter(b=>!q||norm([b.name,b.city,b.sector,b.address].join(' ')).includes(q));
+ $('#results').innerHTML=filtered.map(b=>card(b,b._i)).join('')||'<div class="prospect-card">Aramana uygun sonuç bulunamadı.</div>';
+ $('#resultCount').textContent=filtered.length;
+}
+async function runSearch(){
+ const city=$('#city').value.trim(),key=$('#sector').value,limit=Number($('#limit').value),sector=sectors[key];
+ if(!city){$('#city').focus();return}
+ const btn=$('#searchBtn'),progress=$('#progress'),section=$('#resultsSection');
+ btn.disabled=true;progress.hidden=false;section.hidden=true;$('#progressText').textContent='Bölge bulunuyor…';
+ try{
+  const area=await getArea(city);
+  const bb=(area.boundingbox||[]).map(Number);
+  if(bb.length!==4||bb.some(n=>!Number.isFinite(n)))throw Error('Bu bölge için harita sınırları alınamadı.');
+  const [south,north,west,east]=bb;
+  $('#progressText').textContent='Açık işletme kayıtları taranıyor…';
+  const filter=sector.filter;
+  const query='[out:json][timeout:30];(node['+filter+'][name]('+south+','+west+','+north+','+east+');way['+filter+'][name]('+south+','+west+','+north+','+east+');relation['+filter+'][name]('+south+','+west+','+north+','+east+'););out center tags;';
+  const data=await overpass(query),seen=new Set(),all=[];
+  for(const x of (data.elements||[])){
+   const b=mapElement(x,city,sector);
+   const k=norm(b.name)+'|'+norm(city);
+   if(!b.name||b.website||seen.has(k))continue;
+   seen.add(k);b.osm='https://www.openstreetmap.org/'+x.type+'/'+x.id;all.push(b);
+  }
+  // Put entries with Instagram explicitly present first; the rest have one-click discovery searches.
+  all.sort((a,b)=>Number(Boolean(b.instagram))-Number(Boolean(a.instagram)));
+  prospects=all.slice(0,limit);
+  if(!prospects.length){$('#progressText').textContent='Bu bölgede web sitesi alanı boş olan eşleşme bulunamadı. Başka sektör veya daha geniş bir bölge dene.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
+  $('#resultSummary').textContent=city+' · '+sector.label+' · '+prospects.length+' potansiyel işletme';
+  $('#sourceInfo').textContent='Kaynak: OpenStreetMap · '+all.length+' uygun kayıt tarandı';
+  section.hidden=false;render();section.scrollIntoView({behavior:'smooth',block:'start'});
+  $('#progressText').textContent='Tamamlandı · '+prospects.length+' işletme listelendi.';
+ }catch(e){$('#progressText').textContent='Arama tamamlanamadı: '+(e.name==='AbortError'?'İstek zaman aşımına uğradı.':e.message);section.hidden=false;$('#resultSummary').textContent='Arama sırasında hata oluştu.'}
+ finally{btn.disabled=false;setTimeout(()=>{progress.hidden=true},1800)}
+}
+$('#searchBtn').addEventListener('click',runSearch);
+$('#filterResults').addEventListener('input',render);
 document.addEventListener('click',async e=>{
- const m=e.target.closest('[data-message]');if(m){const i=Number(m.dataset.message),area=$('#message-'+i);area.hidden=!area.hidden;return}
- const c=e.target.closest('[data-copy]');if(c){const i=Number(c.dataset.copy);try{await navigator.clipboard.writeText(makeMessage(window._prospects[i]));c.textContent='Kopyalandı ✓'}catch{const ta=$('#message-'+i+' textarea');ta.select();c.textContent='Metni seçip kopyala'} }
+ const toggle=e.target.closest('[data-toggle]');
+ if(toggle){const box=$('#msg-'+toggle.dataset.toggle);box.hidden=!box.hidden;toggle.textContent=box.hidden?'Mesajı hazırla ↓':'Mesajı gizle ↑';return}
+ const copy=e.target.closest('[data-copy]');
+ if(copy){const b=prospects[Number(copy.dataset.copy)];try{await navigator.clipboard.writeText(makeMessage(b));copy.textContent='Kopyalandı ✓'}catch{const ta=$('#msg-'+copy.dataset.copy+' textarea');ta.focus();ta.select();copy.textContent='Metni seçip kopyala'}return}
+});
+function csvCell(v){return '"'+String(v||'').replace(/"/g,'""')+'"'}
+$('#exportCsv').addEventListener('click',()=>{
+ if(!prospects.length)return;
+ const rows=[['İşletme','Sektör','Şehir','Web sitesi durumu','Instagram','Adres','Harita kaydı','Instagram arama','Hazır mesaj'],...prospects.map(b=>[b.name,b.sector,b.city,'OpenStreetMap kaydında web sitesi yok',b.instagram||'',b.address,b.osm,searchLinks(b).instagram,makeMessage(b)])];
+ const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='webcizim-musteri-adaylari.csv';a.click();URL.revokeObjectURL(url);
+});
+$('#copyAll').addEventListener('click',async()=>{
+ if(!prospects.length)return;
+ const txt=prospects.map((b,i)=>(i+1)+'. '+b.name+' | '+b.sector+' | '+b.city+'\nInstagram: '+(b.instagram||searchLinks(b).instagram)+'\nHarita: '+b.osm).join('\n\n');
+ try{await navigator.clipboard.writeText(txt);$('#copyAll').textContent='Kopyalandı ✓';setTimeout(()=>$('#copyAll').textContent='Listeyi kopyala',1500)}catch{$('#copyAll').textContent='Kopyalama desteklenmiyor'}
 });
 })();
