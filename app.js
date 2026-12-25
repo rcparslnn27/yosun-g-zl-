@@ -31,14 +31,15 @@ function searchLinks(b){
 function normalizeInstagram(raw){
  if(!raw)return '';
  let value=String(raw).trim().replace(/^@/,'');
- if(/^https?:\\/\\//i.test(value)||/^(www\\.)?instagram\\.com\\//i.test(value)){
-  if(!/^https?:\\/\\//i.test(value))value='https://'+value;
+ const lower=value.toLowerCase();
+ if(lower.startsWith('http://')||lower.startsWith('https://')||lower.startsWith('www.instagram.com/')||lower.startsWith('instagram.com/')){
+  if(!lower.startsWith('http://')&&!lower.startsWith('https://'))value='https://'+value;
   try{
    const u=new URL(value);
-   if(!/(^|\\.)instagram\\.com$/i.test(u.hostname))return '';
+   if(!u.hostname.toLowerCase().endsWith('instagram.com'))return '';
    const parts=u.pathname.split('/').filter(Boolean);
    if(!parts.length||['p','reel','reels','stories','explore','accounts'].includes(parts[0].toLowerCase()))return '';
-   return 'https://www.instagram.com/'+encodeURIComponent(decodeURIComponent(parts[0]))+'/';
+   return 'https://www.instagram.com/'+decodeURIComponent(parts[0])+'/';
   }catch{return ''}
  }
  if(/^[a-zA-Z0-9._]{1,30}$/.test(value)&&!['p','reel','reels','stories','explore','accounts'].includes(value.toLowerCase()))
