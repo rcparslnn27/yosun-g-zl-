@@ -18,13 +18,32 @@ let prospects=[];
 const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
 const norm=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
 function searchLinks(b){
- const q='"'+b.name+'" "'+b.city+'"';
+ const exact='"'+b.name+'" "'+b.city+'"';
+ const sector='"'+b.sector+'"';
  return {
-  instagram:'https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+q),
-  instagramAlt:'https://www.bing.com/search?q='+encodeURIComponent('site:instagram.com '+q),
+  instagram:'https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+exact+' '+sector),
+  instagramAlt:'https://www.bing.com/search?q='+encodeURIComponent('site:instagram.com '+exact),
+  instagramBroad:'https://www.google.com/search?q='+encodeURIComponent(exact+' Instagram resmi hesap'),
   maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.city),
-  website:'https://www.google.com/search?q='+encodeURIComponent(q+' resmi web sitesi')
+  website:'https://www.google.com/search?q='+encodeURIComponent(exact+' resmi web sitesi')
  };
+}
+function normalizeInstagram(raw){
+ if(!raw)return '';
+ let value=String(raw).trim().replace(/^@/,'');
+ if(/^https?:\\/\\//i.test(value)||/^(www\\.)?instagram\\.com\\//i.test(value)){
+  if(!/^https?:\\/\\//i.test(value))value='https://'+value;
+  try{
+   const u=new URL(value);
+   if(!/(^|\\.)instagram\\.com$/i.test(u.hostname))return '';
+   const parts=u.pathname.split('/').filter(Boolean);
+   if(!parts.length||['p','reel','reels','stories','explore','accounts'].includes(parts[0].toLowerCase()))return '';
+   return 'https://www.instagram.com/'+encodeURIComponent(decodeURIComponent(parts[0]))+'/';
+  }catch{return ''}
+ }
+ if(/^[a-zA-Z0-9._]{1,30}$/.test(value)&&!['p','reel','reels','stories','explore','accounts'].includes(value.toLowerCase()))
+  return 'https://www.instagram.com/'+value+'/';
+ return '';
 }
 function makeMessage(b){
  return 'Merhaba '+b.name+' yetkilisi! 👋\n\n'+b.city+' bölgesinde '+b.sector.toLocaleLowerCase('tr')+' alanında hizmet verdiğinizi gördüm. İşletmenizin internette daha profesyonel görünmesi, Google üzerinden daha kolay bulunması ve müşterilerinizin hizmetlerinize hızlıca ulaşabilmesi için modern, mobil uyumlu bir web sitesi hazırlıyoruz.\n\nDilerseniz işletmenize özel bir örnek tasarım hazırlayıp ücretsiz olarak gösterebilirim. Böylece nasıl görüneceğini önceden inceleyebilirsiniz.\n\nİyi çalışmalar dilerim.\nWEB CİZİM\nInstagram: @webcizim.ai';
@@ -58,7 +77,7 @@ function mapElement(x,city,sector){
 function card(b,i){
  const links=searchLinks(b),msg=makeMessage(b);
  return '<article class="prospect-card" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="prospect-actions">'+
- (b.instagram?'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(b.instagram)+'">Instagram profili ↗</a>':'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">Instagram hesabını ara ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramAlt+'">Bing ile ara ↗</a>')+
+ (b.instagram?'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(b.instagram)+'">Kayıtlı Instagram profili ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">İşletme eşleşmesini kontrol et ↗</a>':'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">Google: Instagram hesabını bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramAlt+'">Bing: Instagram hesabını bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramBroad+'">Genel Instagram araması ↗</a>')+
  '<a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.maps+'">Haritada bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.website+'">Web sitesini kontrol et ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+esc(b.osm)+'">Kaynak kaydı ↗</a><button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
 }
 function render(){
