@@ -14,7 +14,7 @@ const sectors={
  education:{label:'Kurs / eğitim merkezi',filter:'amenity~"language_school|driving_school|college|school"'},
  vet:{label:'Veteriner kliniği',filter:'amenity~"veterinary"'}
 };
-let prospects=[];
+let prospects=[];\nlet session={active:false,queue:[],index:0,sent:0,deadline:0,timer:null};
 const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
 const norm=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
 function searchLinks(b){
@@ -113,12 +113,25 @@ async function runSearch(){
   if(!prospects.length){$('#progressText').textContent='Bu bölgede web sitesi alanı boş olan eşleşme bulunamadı. Başka sektör veya daha geniş bir bölge dene.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
   $('#resultSummary').textContent=city+' · '+sector.label+' · '+prospects.length+' potansiyel işletme';
   $('#sourceInfo').textContent='Kaynak: OpenStreetMap · '+all.length+' uygun kayıt tarandı';
-  section.hidden=false;render();section.scrollIntoView({behavior:'smooth',block:'start'});
+  section.hidden=false;render();section.scrollIntoView({behavior:'smooth',block:'start'});$('#quickSession').hidden=false;resetSession();
   $('#progressText').textContent='Tamamlandı · '+prospects.length+' işletme listelendi.';
  }catch(e){$('#progressText').textContent='Arama tamamlanamadı: '+(e.name==='AbortError'?'İstek zaman aşımına uğradı.':e.message);section.hidden=false;$('#resultSummary').textContent='Arama sırasında hata oluştu.'}
  finally{btn.disabled=false;setTimeout(()=>{progress.hidden=true},1800)}
 }
-$('#searchBtn').addEventListener('click',runSearch);
+$('#searchBtn').addEventListener('click',runSearch);\n$('#startSession').addEventListener('click',startSession);
+$('#stopSession').addEventListener('click',()=>{stopSessionTimer();session.active=false;$('#startSession').hidden=false;$('#stopSession').hidden=true});
+document.addEventListener('click',async e=>{
+ if(e.target.id==='copyQuick'){const ok=await copyQuickMessage();e.target.textContent=ok?'Kopyalandı ✓':'Metin seçildi · Kopyala';return}
+ if(e.target.id==='copyAndOpen'){
+  const idx=session.queue[session.index],b=prospects[idx],target=b.instagram||searchLinks(b).instagram;
+  window.open(target,'_blank','noopener');
+  const ok=await copyQuickMessage();e.target.textContent=ok?'Kopyalandı · Profil açıldı ✓':'Metin seçildi · Profil açıldı';
+  return;
+ }
+ if(e.target.id==='markSent'){advanceSession(true);return}
+ if(e.target.id==='skipProspect'){advanceSession(false);return}
+});
+
 $('#filterResults').addEventListener('input',render);
 document.addEventListener('click',async e=>{
  const toggle=e.target.closest('[data-toggle]');
@@ -126,6 +139,47 @@ document.addEventListener('click',async e=>{
  const copy=e.target.closest('[data-copy]');
  if(copy){const b=prospects[Number(copy.dataset.copy)];try{await navigator.clipboard.writeText(makeMessage(b));copy.textContent='Kopyalandı ✓'}catch{const ta=$('#msg-'+copy.dataset.copy+' textarea');ta.focus();ta.select();copy.textContent='Metni seçip kopyala'}return}
 });
+function resetSession(){
+ stopSessionTimer();session={active:false,queue:prospects.map((_,i)=>i),index:0,sent:0,deadline:0,timer:null};
+ $('#sessionDone').textContent='0';$('#sessionLeft').textContent=prospects.length;$('#sessionTarget').textContent='30';
+ $('#sessionProgressText').textContent='0 / 30';$('#sessionProgressBar').style.width='0%';$('#sessionClock').textContent='10:00';
+ $('#startSession').hidden=!prospects.length;$('#startSession').disabled=!prospects.length;
+ $('#stopSession').hidden=true;renderCurrent();
+}
+function stopSessionTimer(){if(session.timer){clearInterval(session.timer);session.timer=null}}
+function renderCurrent(){
+ const area=$('#currentProspect');
+ const remaining=session.queue.length-session.index;
+ $('#sessionDone').textContent=session.sent;$('#sessionLeft').textContent=Math.max(0,remaining);
+ $('#sessionProgressText').textContent=session.sent+' / 30';
+ $('#sessionProgressBar').style.width=Math.min(100,session.sent/30*100)+'%';
+ if(!prospects.length){area.innerHTML='<div class="current-empty">Önce müşteri araması yap.</div>';return}
+ if(session.index>=session.queue.length){area.innerHTML='<div class="current-empty">Bu listedeki tüm adayları tamamladın. Harika iş! Yeni bir şehir veya sektör arayabilirsin.</div>';return}
+ const i=session.queue[session.index],b=prospects[i],links=searchLinks(b),profile=b.instagram||links.instagram;
+ area.innerHTML='<div class="current-kicker">ŞİMDİ SIRADAKİ MÜŞTERİ</div><div class="current-title"><div><h3>'+esc(b.name)+'</h3><p>'+esc(b.sector)+' · '+esc(b.city)+' · '+esc(b.address||'Adres bilgisi yok')+'</p></div><span class="queue-number">'+(session.index+1)+' / '+session.queue.length+'</span></div><div class="current-actions"><a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(profile)+'">'+(b.instagram?'Instagram profilini aç ↗':'Instagram aramasını aç ↗')+'</a><button class="primary" id="copyAndOpen">Mesajı kopyala + profili aç</button><button class="secondary" id="copyQuick">Sadece mesajı kopyala</button></div><textarea id="quickMessage" rows="6">'+esc(makeMessage(b))+'</textarea><div class="current-actions bottom-actions"><button class="sent-button" id="markSent">✓ Gönderildi · Sıradaki müşteri</button><button class="secondary" id="skipProspect">Atla</button></div>';
+}
+function updateClock(){
+ const left=Math.max(0,Math.ceil((session.deadline-Date.now())/1000));
+ $('#sessionClock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ if(left<=0){stopSessionTimer();session.active=false;$('#startSession').hidden=false;$('#stopSession').hidden=true;$('#currentProspect').insertAdjacentHTML('afterbegin','<div class="session-finished">10 dakika doldu. Gönderdiğin mesaj sayısı: '+session.sent+'.</div>')}
+}
+function startSession(){
+ if(!prospects.length)return;
+ session.active=true;session.deadline=Date.now()+10*60*1000;
+ $('#startSession').hidden=true;$('#stopSession').hidden=false;updateClock();
+ session.timer=setInterval(updateClock,1000);
+}
+async function copyQuickMessage(){
+ const ta=$('#quickMessage');if(!ta)return false;
+ try{await navigator.clipboard.writeText(ta.value);return true}
+ catch{ta.focus();ta.select();return false}
+}
+function advanceSession(sent){
+ if(sent)session.sent++;
+ session.index++;
+ renderCurrent();
+ if(session.index>=session.queue.length){stopSessionTimer();session.active=false;$('#startSession').hidden=false;$('#stopSession').hidden=true}
+}
 function csvCell(v){return '"'+String(v||'').replace(/"/g,'""')+'"'}
 $('#exportCsv').addEventListener('click',()=>{
  if(!prospects.length)return;
