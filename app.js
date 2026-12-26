@@ -14,7 +14,8 @@ const sectors={
  education:{label:'Kurs / eğitim merkezi',filter:'amenity~"language_school|driving_school|college|school"'},
  vet:{label:'Veteriner kliniği',filter:'amenity~"veterinary"'}
 };
-let prospects=[];\nlet session={active:false,queue:[],index:0,sent:0,deadline:0,timer:null};
+let prospects=[];
+let session={active:false,queue:[],index:0,sent:0,deadline:0,timer:null};
 const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
 const norm=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
 function searchLinks(b){
@@ -118,7 +119,8 @@ async function runSearch(){
  }catch(e){$('#progressText').textContent='Arama tamamlanamadı: '+(e.name==='AbortError'?'İstek zaman aşımına uğradı.':e.message);section.hidden=false;$('#resultSummary').textContent='Arama sırasında hata oluştu.'}
  finally{btn.disabled=false;setTimeout(()=>{progress.hidden=true},1800)}
 }
-$('#searchBtn').addEventListener('click',runSearch);\n$('#startSession').addEventListener('click',startSession);
+$('#searchBtn').addEventListener('click',runSearch);
+$('#startSession').addEventListener('click',startSession);
 $('#stopSession').addEventListener('click',()=>{stopSessionTimer();session.active=false;$('#startSession').hidden=false;$('#stopSession').hidden=true});
 document.addEventListener('click',async e=>{
  if(e.target.id==='copyQuick'){const ok=await copyQuickMessage();e.target.textContent=ok?'Kopyalandı ✓':'Metin seçildi · Kopyala';return}
