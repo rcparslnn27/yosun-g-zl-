@@ -74,7 +74,7 @@ function mapElement(x,city,sector){
  const rawInsta=t['contact:instagram']||t.instagram||'';
  let instagram='';
  if(rawInsta){instagram=/^https?:\/\//i.test(rawInsta)?rawInsta:'https://www.instagram.com/'+rawInsta.replace(/^@/,'').replace(/^\//,'')+'/'}
- return {name:t.name,sector:sector.label,city,website:website?(/^https?:\/\//i.test(website)?website:'https://'+website):'',instagram,address:[t['addr:city'],t['addr:suburb'],t['addr:quarter'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
+ return {name:t.name,sector:sector.label,city:(t['addr:city']||t['addr:town']||t['addr:province']||city),website:website?(/^https?:\/\//i.test(website)?website:'https://'+website):'',instagram,address:[t['addr:city'],t['addr:suburb'],t['addr:quarter'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
 }
 function card(b,i){
  const links=searchLinks(b),msg=makeMessage(b);
@@ -100,7 +100,12 @@ async function runSearch(){
   const [south,north,west,east]=bb;
   $('#progressText').textContent='Açık işletme kayıtları taranıyor…';
   const filter=sector.filter;
-  const query='[out:json][timeout:30];(node['+filter+'][name]('+south+','+west+','+north+','+east+');way['+filter+'][name]('+south+','+west+','+north+','+east+');relation['+filter+'][name]('+south+','+west+','+north+','+east+'););out center tags;';
+  const if(key==='moving'){
+    const box='('+south+','+west+','+north+','+east+')';
+    query='[out:json][timeout:45];(nwr["craft"="moving_company"][name]'+box+';nwr["office"="moving_company"][name]'+box+';nwr["office"="logistics"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i]'+box+';nwr["office"="company"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i]'+box+';);out center tags;';
+   }else{
+    query='[out:json][timeout:30];(node['+filter+'][name]('+south+','+west+','+north+','+east+');way['+filter+'][name]('+south+','+west+','+north+','+east+');relation['+filter+'][name]('+south+','+west+','+north+','+east+'););out center tags;';
+   }
   const data=await overpass(query),seen=new Set(),all=[];
   for(const x of (data.elements||[])){
    const b=mapElement(x,city,sector);
