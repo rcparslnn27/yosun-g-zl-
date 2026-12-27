@@ -130,7 +130,6 @@ $('#searchBtn').addEventListener('click',runSearch);
 $('#startSession').addEventListener('click',startSession);
 $('#stopSession').addEventListener('click',()=>{stopSessionTimer();session.active=false;$('#startSession').hidden=false;$('#stopSession').hidden=true});
 document.addEventListener('click',async e=>{
- if(e.target.id==='copyQuick'){const ok=await copyQuickMessage();e.target.textContent=ok?'Kopyalandı ✓':'Metin seçildi · Kopyala';return}
  if(e.target.id==='copyAndOpen'){
   const idx=session.queue[session.index],b=prospects[idx],target=b.instagram||searchLinks(b).instagram;
   window.open(target,'_blank','noopener');
@@ -165,7 +164,7 @@ function renderCurrent(){
  if(!prospects.length){area.innerHTML='<div class="current-empty">Önce müşteri araması yap.</div>';return}
  if(session.index>=session.queue.length){area.innerHTML='<div class="current-empty">Bu listedeki tüm adayları tamamladın. Harika iş! Yeni bir şehir veya sektör arayabilirsin.</div>';return}
  const i=session.queue[session.index],b=prospects[i],links=searchLinks(b),profile=b.instagram||links.instagram;
- area.innerHTML='<div class="current-kicker">ŞİMDİ SIRADAKİ MÜŞTERİ</div><div class="current-title"><div><h3>'+esc(b.name)+'</h3><p>'+esc(b.sector)+' · '+esc(b.city)+' · '+esc(b.address||'Adres bilgisi yok')+'</p></div><span class="queue-number">'+(session.index+1)+' / '+session.queue.length+'</span></div><div class="current-actions"><a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(profile)+'">'+(b.instagram?'Instagram profilini aç ↗':'Instagram aramasını aç ↗')+'</a><button class="primary" id="copyAndOpen">Mesajı kopyala + profili aç</button><button class="secondary" id="copyQuick">Sadece mesajı kopyala</button></div><textarea id="quickMessage" rows="6">'+esc(makeMessage(b))+'</textarea><div class="current-actions bottom-actions"><button class="sent-button" id="markSent">✓ Gönderildi · Sıradaki müşteri</button><button class="secondary" id="skipProspect">Atla</button></div>';
+ area.innerHTML='<div class="current-kicker">ŞİMDİ SIRADAKİ MÜŞTERİ</div><div class="current-title"><div><h3>'+esc(b.name)+'</h3><p>'+esc(b.sector)+' · '+esc(b.city)+' · '+esc(b.address||'Adres bilgisi yok')+'</p></div><span class="queue-number">'+(session.index+1)+' / '+session.queue.length+'</span></div><div class="current-actions"><button class="primary" id="copyAndOpen">✉ Mesajı kopyala + Instagram\'ı aç</button></div><textarea id="quickMessage" rows="6">'+esc(makeMessage(b))+'</textarea><div class="current-actions bottom-actions"><button class="sent-button" id="markSent">✓ Gönderildi · Sıradaki müşteri</button><button class="secondary" id="skipProspect">Atla</button></div>';
 }
 function updateClock(){
  const left=Math.max(0,Math.ceil((session.deadline-Date.now())/1000));
