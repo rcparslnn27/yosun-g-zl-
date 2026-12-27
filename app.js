@@ -117,10 +117,10 @@ async function runSearch(){
    seen.add(k);b.osm='https://www.openstreetmap.org/'+x.type+'/'+x.id;all.push(b);
   }
   all.sort((a,b)=>(Number(Boolean(b.instagram))*3+Number(Boolean(b.phone))*2+Number(Boolean(b.address)))-(Number(Boolean(a.instagram))*3+Number(Boolean(a.phone))*2+Number(Boolean(a.address))));
-  prospects=all.slice(0,limit);
-  if(!prospects.length){$('#progressText').textContent='Bu aramada web sitesi alanı boş olan eşleşme bulunamadı. Harita verisi kapsamı sınırlı olabilir.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
-  $('#resultSummary').textContent=(area.countrywide?'Türkiye geneli':city)+' · '+sector.label+' · '+prospects.length+' potansiyel işletme';
-  $('#sourceInfo').textContent='Kaynak: OpenStreetMap · '+all.length+' uygun kayıt tarandı'+(area.countrywide?' · Türkiye geneli aramada en fazla 100 kayıt':'');
+  prospects=all.filter(b=>b.instagram).slice(0,limit);
+  if(!prospects.length){$('#progressText').textContent='Instagram hesabı OpenStreetMap kaydında bulunan ve web sitesi kaydı olmayan işletme bulunamadı. Başka şehir/arama deneyebilirsin.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
+  $('#resultSummary').textContent=(area.countrywide?'Türkiye geneli':city)+' · '+sector.label+' · Instagram hesabı kayıtlı '+prospects.length+' işletme';
+  $('#sourceInfo').textContent='Kaynak: OpenStreetMap · '+all.length+' web sitesi kaydı olmayan işletme tarandı · Instagram hesabı kayıtlı olanlar gösteriliyor'+(area.countrywide?' · Türkiye geneli arama':'');
   section.hidden=false;render();section.scrollIntoView({behavior:'smooth',block:'start'});$('#quickSession').hidden=false;resetSession();
   $('#progressText').textContent='Tamamlandı · '+prospects.length+' işletme listelendi.';
  }catch(e){$('#progressText').textContent='Arama tamamlanamadı: '+(e.name==='AbortError'?'İstek zaman aşımına uğradı.':e.message);section.hidden=false;$('#resultSummary').textContent='Arama sırasında hata oluştu.'}
@@ -131,9 +131,13 @@ $('#startSession').addEventListener('click',startSession);
 $('#stopSession').addEventListener('click',()=>{stopSessionTimer();session.active=false;$('#startSession').hidden=false;$('#stopSession').hidden=true});
 document.addEventListener('click',async e=>{
  if(e.target.id==='copyAndOpen'){
-  const idx=session.queue[session.index],b=prospects[idx],target=b.instagram||searchLinks(b).instagram;
-  window.open(target,'_blank','noopener');
-  const ok=await copyQuickMessage();e.target.textContent=ok?'Kopyalandı · Profil açıldı ✓':'Metin seçildi · Profil açıldı';
+  const idx=session.queue[session.index],b=prospects[idx];
+  const ok=await copyQuickMessage();
+  const username=new URL(b.instagram).pathname.split('/').filter(Boolean)[0];
+  const fallback='https://www.instagram.com/'+username+'/';
+  window.location.href='intent://instagram.com/_u/'+encodeURIComponent(username)+'/#Intent;package=com.instagram.android;scheme=https;end';
+  setTimeout(()=>{window.location.href=fallback},1200);
+  e.target.textContent=ok?'Mesaj kopyalandı · Instagram açılıyor ✓':'Kopyalanamadı · Instagram açılıyor';
   return;
  }
  if(e.target.id==='markSent'){advanceSession(true);return}
