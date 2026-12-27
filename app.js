@@ -73,15 +73,14 @@ async function overpass(query){
 function mapElement(x,city,sector){
  const t=x.tags||{},website=t.website||t['contact:website']||t.url||'';
  const rawInsta=t['contact:instagram']||t.instagram||'';
- let instagram='';
- if(rawInsta){instagram=/^https?:\/\//i.test(rawInsta)?rawInsta:'https://www.instagram.com/'+rawInsta.replace(/^@/,'').replace(/^\//,'')+'/'}
- return {name:t.name,sector:sector.label,city:(t['addr:city']||t['addr:town']||t['addr:province']||city),website:website?(/^https?:\/\//i.test(website)?website:'https://'+website):'',instagram,address:[t['addr:city'],t['addr:suburb'],t['addr:quarter'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
+ const instagram=normalizeInstagram(rawInsta);
+ return {name:t.name,sector:sector.label,phone:t['contact:phone']||t.phone||'',city:(t['addr:city']||t['addr:town']||t['addr:province']||city),website:website?(/^https?:\/\//i.test(website)?website:'https://'+website):'',instagram,address:[t['addr:city'],t['addr:suburb'],t['addr:quarter'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
 }
 function card(b,i){
  const links=searchLinks(b),msg=makeMessage(b);
- return '<article class="prospect-card" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="prospect-actions">'+
- (b.instagram?'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(b.instagram)+'">Kayıtlı Instagram profili ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">İşletme eşleşmesini kontrol et ↗</a>':'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">Google: Instagram hesabını bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramAlt+'">Bing: Instagram hesabını bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramBroad+'">Genel Instagram araması ↗</a>')+
- '<a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.maps+'">Haritada bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.website+'">Web sitesini kontrol et ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+esc(b.osm)+'">Kaynak kaydı ↗</a><button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
+ return '<article class="prospect-card" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="lead-signals">'+(b.instagram?'<span>Instagram kayıtlı</span>':'<span>Instagram doğrulanmadı</span>')+(b.phone?'<span>Telefon kayıtlı</span>':'')+(b.address?'<span>Adres bilgisi var</span>':'')+'</div><div class="prospect-actions">'+
+ (b.instagram?'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(b.instagram)+'">Kayıtlı Instagram profili ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">İşletme eşleşmesini kontrol et ↗</a>':'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">Google: Instagram hesabını bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramAlt+'">Bing: Instagram hesabını bul ↗</a>')+
+ (b.phone?'<a class="action-link" href="tel:'+esc(b.phone.replace(/[^+0-9]/g,''))+'">Ara: '+esc(b.phone)+'</a>':'')+'<a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.maps+'">Haritada bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.website+'">Web sitesini kontrol et ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+esc(b.osm)+'">Kaynak kaydı ↗</a><button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
 }
 function render(){
  const q=norm($('#filterResults').value);
@@ -98,7 +97,7 @@ async function runSearch(){
   const area=await getArea(city);$('#progressText').textContent='Açık işletme kayıtları taranıyor…';
   let query;
   if(area.countrywide){
-   query='[out:json][timeout:60];area["ISO3166-1"="TR"][admin_level=2]->.tr;(nwr["craft"="moving_company"](area.tr);nwr["office"="moving_company"](area.tr);nwr["office"="logistics"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i](area.tr);nwr["office"="company"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i](area.tr););out center tags 100;';
+   query='[out:json][timeout:90];area["ISO3166-1"="TR"][admin_level=2]->.tr;(nwr["craft"="moving_company"](area.tr);nwr["office"="moving_company"](area.tr);nwr["office"="logistics"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i](area.tr);nwr["office"="company"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i](area.tr); );out center tags;';
   }else{
    const bb=(area.boundingbox||[]).map(Number);
    if(bb.length!==4||bb.some(n=>!Number.isFinite(n)))throw Error('Bu bölge için harita sınırları alınamadı.');
@@ -114,10 +113,10 @@ async function runSearch(){
   for(const x of (data.elements||[])){
    const b=mapElement(x,area.countrywide?'Türkiye':city,sector);
    const k=norm(b.name)+'|'+norm(b.city);
-   if(!b.name||b.website||seen.has(k))continue;
+   if(!b.name||b.website||seen.has(k)||/\\b(aras|yurtiçi|yurtici|mng|dhl|ups|fedex|sürat kargo|surat kargo|ptt kargo)\\b/i.test(b.name))continue;
    seen.add(k);b.osm='https://www.openstreetmap.org/'+x.type+'/'+x.id;all.push(b);
   }
-  all.sort((a,b)=>Number(Boolean(b.instagram))-Number(Boolean(a.instagram)));
+  all.sort((a,b)=>(Number(Boolean(b.instagram))*3+Number(Boolean(b.phone))*2+Number(Boolean(b.address)))-(Number(Boolean(a.instagram))*3+Number(Boolean(a.phone))*2+Number(Boolean(a.address))));
   prospects=all.slice(0,limit);
   if(!prospects.length){$('#progressText').textContent='Bu aramada web sitesi alanı boş olan eşleşme bulunamadı. Harita verisi kapsamı sınırlı olabilir.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
   $('#resultSummary').textContent=(area.countrywide?'Türkiye geneli':city)+' · '+sector.label+' · '+prospects.length+' potansiyel işletme';
@@ -193,7 +192,7 @@ function advanceSession(sent){
 function csvCell(v){return '"'+String(v||'').replace(/"/g,'""')+'"'}
 $('#exportCsv').addEventListener('click',()=>{
  if(!prospects.length)return;
- const rows=[['İşletme','Sektör','Şehir','Web sitesi durumu','Instagram','Adres','Harita kaydı','Instagram arama','Hazır mesaj'],...prospects.map(b=>[b.name,b.sector,b.city,'OpenStreetMap kaydında web sitesi yok',b.instagram||'',b.address,b.osm,searchLinks(b).instagram,makeMessage(b)])];
+ const rows=[['İşletme','Sektör','Şehir','Web sitesi durumu','Instagram','Telefon','Adres','Harita kaydı','Instagram arama','Hazır mesaj'],...prospects.map(b=>[b.name,b.sector,b.city,'OpenStreetMap kaydında web sitesi yok',b.instagram||'',b.phone||'',b.address,b.osm,searchLinks(b).instagram,makeMessage(b)])];
  const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='webcizim-musteri-adaylari.csv';a.click();URL.revokeObjectURL(url);
 });
