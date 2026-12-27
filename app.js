@@ -167,7 +167,8 @@ document.addEventListener('click',async e=>{
   }
   copiedProspects.add(i);
   saveCopiedBusiness(businessKey(b));
-  render();
+  nameCopy.textContent='✓ İşletme adı kopyalandı';
+  nameCopy.classList.add('copied');
   return;
  }
  const toggle=e.target.closest('[data-toggle]');
