@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sectors={
+ moving:{label:'Evden eve nakliyat',filter:'moving'},
  cafe:{label:'Kafe / restoran',filter:'amenity~"cafe|restaurant|fast_food|bar|ice_cream"'},
  beauty:{label:'Güzellik / kuaför',filter:'shop~"beauty|hairdresser|cosmetics"'},
  car:{label:'Oto yıkama / detailing',filter:'amenity~"car_wash"'},
@@ -55,10 +56,10 @@ async function fetchJson(url,opts={},timeout=25000){
  try{const r=await fetch(url,{...opts,signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}
 }
 async function getArea(city){
+ if(['türkiye geneli','turkiye geneli','türkiye','turkiye'].includes(norm(city)))return {countrywide:true};
  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tr&q='+encodeURIComponent(city+', Türkiye');
  const rows=await fetchJson(url,{},15000);
  if(!rows.length)throw Error('Şehir veya ilçe bulunamadı. İsmi kontrol edip tekrar dene.');
- // Prefer an administrative boundary when returned; otherwise use the first matching place bounding box.
  return rows.find(x=>x.class==='boundary'||x.type==='administrative')||rows[0];
 }
 async function overpass(query){
@@ -92,33 +93,35 @@ async function runSearch(){
  const city=$('#city').value.trim(),key=$('#sector').value,limit=Number($('#limit').value),sector=sectors[key];
  if(!city){$('#city').focus();return}
  const btn=$('#searchBtn'),progress=$('#progress'),section=$('#resultsSection');
- btn.disabled=true;progress.hidden=false;section.hidden=true;$('#progressText').textContent='Bölge bulunuyor…';
+ btn.disabled=true;progress.hidden=false;section.hidden=true;$('#progressText').textContent='Bölge belirleniyor…';
  try{
-  const area=await getArea(city);
-  const bb=(area.boundingbox||[]).map(Number);
-  if(bb.length!==4||bb.some(n=>!Number.isFinite(n)))throw Error('Bu bölge için harita sınırları alınamadı.');
-  const [south,north,west,east]=bb;
-  $('#progressText').textContent='Açık işletme kayıtları taranıyor…';
-  const filter=sector.filter;
-  const if(key==='moving'){
-    const box='('+south+','+west+','+north+','+east+')';
+  const area=await getArea(city);$('#progressText').textContent='Açık işletme kayıtları taranıyor…';
+  let query;
+  if(area.countrywide){
+   query='[out:json][timeout:60];area["ISO3166-1"="TR"][admin_level=2]->.tr;(nwr["craft"="moving_company"](area.tr);nwr["office"="moving_company"](area.tr);nwr["office"="logistics"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i](area.tr);nwr["office"="company"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i](area.tr););out center tags 100;';
+  }else{
+   const bb=(area.boundingbox||[]).map(Number);
+   if(bb.length!==4||bb.some(n=>!Number.isFinite(n)))throw Error('Bu bölge için harita sınırları alınamadı.');
+   const [south,north,west,east]=bb,box='('+south+','+west+','+north+','+east+')';
+   if(key==='moving'){
     query='[out:json][timeout:45];(nwr["craft"="moving_company"][name]'+box+';nwr["office"="moving_company"][name]'+box+';nwr["office"="logistics"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i]'+box+';nwr["office"="company"]["name"~"nakliyat|nakliye|evden eve|taşımacılık|tasimacilik|ev taşıma|ev tasima",i]'+box+';);out center tags;';
    }else{
-    query='[out:json][timeout:30];(node['+filter+'][name]('+south+','+west+','+north+','+east+');way['+filter+'][name]('+south+','+west+','+north+','+east+');relation['+filter+'][name]('+south+','+west+','+north+','+east+'););out center tags;';
+    const filter=sector.filter;
+    query='[out:json][timeout:30];(node['+filter+'][name]'+box+';way['+filter+'][name]'+box+';relation['+filter+'][name]'+box+');out center tags;';
    }
+  }
   const data=await overpass(query),seen=new Set(),all=[];
   for(const x of (data.elements||[])){
-   const b=mapElement(x,city,sector);
-   const k=norm(b.name)+'|'+norm(city);
+   const b=mapElement(x,area.countrywide?'Türkiye':city,sector);
+   const k=norm(b.name)+'|'+norm(b.city);
    if(!b.name||b.website||seen.has(k))continue;
    seen.add(k);b.osm='https://www.openstreetmap.org/'+x.type+'/'+x.id;all.push(b);
   }
-  // Put entries with Instagram explicitly present first; the rest have one-click discovery searches.
   all.sort((a,b)=>Number(Boolean(b.instagram))-Number(Boolean(a.instagram)));
   prospects=all.slice(0,limit);
-  if(!prospects.length){$('#progressText').textContent='Bu bölgede web sitesi alanı boş olan eşleşme bulunamadı. Başka sektör veya daha geniş bir bölge dene.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
-  $('#resultSummary').textContent=city+' · '+sector.label+' · '+prospects.length+' potansiyel işletme';
-  $('#sourceInfo').textContent='Kaynak: OpenStreetMap · '+all.length+' uygun kayıt tarandı';
+  if(!prospects.length){$('#progressText').textContent='Bu aramada web sitesi alanı boş olan eşleşme bulunamadı. Harita verisi kapsamı sınırlı olabilir.';section.hidden=false;$('#resultSummary').textContent='Sonuç bulunamadı.';$('#results').innerHTML='';$('#resultCount').textContent='0';return}
+  $('#resultSummary').textContent=(area.countrywide?'Türkiye geneli':city)+' · '+sector.label+' · '+prospects.length+' potansiyel işletme';
+  $('#sourceInfo').textContent='Kaynak: OpenStreetMap · '+all.length+' uygun kayıt tarandı'+(area.countrywide?' · Türkiye geneli aramada en fazla 100 kayıt':'');
   section.hidden=false;render();section.scrollIntoView({behavior:'smooth',block:'start'});$('#quickSession').hidden=false;resetSession();
   $('#progressText').textContent='Tamamlandı · '+prospects.length+' işletme listelendi.';
  }catch(e){$('#progressText').textContent='Arama tamamlanamadı: '+(e.name==='AbortError'?'İstek zaman aşımına uğradı.':e.message);section.hidden=false;$('#resultSummary').textContent='Arama sırasında hata oluştu.'}
