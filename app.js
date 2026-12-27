@@ -20,14 +20,15 @@ let session={active:false,queue:[],index:0,sent:0,deadline:0,timer:null};
 const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
 const norm=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
 function searchLinks(b){
- const exact='"'+b.name+'" "'+b.city+'"';
- const sector='"'+b.sector+'"';
+ const name=String(b.name||'').trim(),city=String(b.city||'').trim();
+ const base=[name,city].filter(Boolean).join(' ');
  return {
-  instagram:'https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+exact+' '+sector),
-  instagramAlt:'https://www.bing.com/search?q='+encodeURIComponent('site:instagram.com '+exact),
-  instagramBroad:'https://www.google.com/search?q='+encodeURIComponent(exact+' Instagram resmi hesap'),
-  maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.city),
-  website:'https://www.google.com/search?q='+encodeURIComponent(exact+' resmi web sitesi')
+  instagram:'https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+base),
+  instagramAlt:'https://www.bing.com/search?q='+encodeURIComponent('site:instagram.com '+base),
+  instagramBroad:'https://www.google.com/search?q='+encodeURIComponent(base+' Instagram'),
+  instagramApp:'https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(base),
+  maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(base),
+  website:'https://www.google.com/search?q='+encodeURIComponent(base+' resmi web sitesi')
  };
 }
 function normalizeInstagram(raw){
@@ -89,7 +90,7 @@ function saveCopiedBusiness(key){copiedBusinessKeys.add(key);try{localStorage.se
 
 function card(b,i){
  const msg=makeMessage(b),copied=copiedProspects.has(i);
- return '<article class="prospect-card'+(copied?' prospect-copied':'')+'" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="lead-signals">'+(b.instagram?'<span>Instagram kayıtlı</span>':'<span>Instagram hesabı ayrıca bulunacak</span>')+(b.phone?'<span>Telefon kayıtlı</span>':'')+(b.address?'<span>Adres bilgisi var</span>':'')+'</div><div class="prospect-actions"><button class="action-button copy-business-name" data-copy-name="'+i+'">'+(copied?'✓ İşletme adı kopyalandı':'İşletme adını kopyala')+'</button>'+'<button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
+ return '<article class="prospect-card'+(copied?' prospect-copied':'')+'" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="lead-signals">'+(b.instagram?'<span>Instagram kayıtlı</span>':'<span>Instagram hesabı ayrıca bulunacak</span>')+(b.phone?'<span>Telefon kayıtlı</span>':'')+(b.address?'<span>Adres bilgisi var</span>':'')+'</div><div class="prospect-actions"><button class="action-button copy-business-name" data-copy-name="'+i+'">'+(copied?'✓ İşletme adı kopyalandı':'İşletme adını kopyala')+'</button><button class="action-button" data-instagram-search="'+i+'">Instagram\'da ara ↗</button>'+'<button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
 }
 function render(){
  const q=norm($('#filterResults').value);
@@ -171,6 +172,8 @@ document.addEventListener('click',async e=>{
   nameCopy.classList.add('copied');
   return;
  }
+ const instaSearch=e.target.closest('[data-instagram-search]');
+ if(instaSearch){const b=prospects[Number(instaSearch.dataset.instagramSearch)];window.open(searchLinks(b).instagram,'_blank','noopener');return}
  const toggle=e.target.closest('[data-toggle]');
  if(toggle){const box=$('#msg-'+toggle.dataset.toggle);box.hidden=!box.hidden;toggle.textContent=box.hidden?'Mesajı hazırla ↓':'Mesajı gizle ↑';return}
  const copy=e.target.closest('[data-copy]');
