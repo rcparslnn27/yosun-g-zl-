@@ -76,11 +76,10 @@ function mapElement(x,city,sector){
  const instagram=normalizeInstagram(rawInsta);
  return {name:t.name,sector:sector.label,phone:t['contact:phone']||t.phone||'',city:(t['addr:city']||t['addr:town']||t['addr:province']||city),website:website?(/^https?:\/\//i.test(website)?website:'https://'+website):'',instagram,address:[t['addr:city'],t['addr:suburb'],t['addr:quarter'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),osm:'https://www.openstreetmap.org/'+x.type+'/'+x.id};
 }
+const copiedProspects=new Set();
 function card(b,i){
- const links=searchLinks(b),msg=makeMessage(b);
- return '<article class="prospect-card" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="lead-signals">'+(b.instagram?'<span>Instagram kayıtlı</span>':'<span>Instagram doğrulanmadı</span>')+(b.phone?'<span>Telefon kayıtlı</span>':'')+(b.address?'<span>Adres bilgisi var</span>':'')+'</div><div class="prospect-actions">'+
- (b.instagram?'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+esc(b.instagram)+'">Kayıtlı Instagram profili ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">İşletme eşleşmesini kontrol et ↗</a>':'<a class="action-link instagram" target="_blank" rel="noopener noreferrer" href="'+links.instagram+'">Google: Instagram hesabını bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.instagramAlt+'">Bing: Instagram hesabını bul ↗</a>')+
- (b.phone?'<a class="action-link" href="tel:'+esc(b.phone.replace(/[^+0-9]/g,''))+'">Ara: '+esc(b.phone)+'</a>':'')+'<a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.maps+'">Haritada bul ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+links.website+'">Web sitesini kontrol et ↗</a><a class="action-link" target="_blank" rel="noopener noreferrer" href="'+esc(b.osm)+'">Kaynak kaydı ↗</a><button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
+ const msg=makeMessage(b),copied=copiedProspects.has(i);
+ return '<article class="prospect-card'+(copied?' prospect-copied':'')+'" data-card="'+i+'"><div class="prospect-top"><div><h3>'+esc(b.name)+'</h3><div class="sector-tag">'+esc(b.sector)+' · '+esc(b.city)+'</div></div><span class="no-site">WEB SİTESİ KAYDI YOK</span></div><div class="prospect-address">'+esc(b.address||'Adres bilgisi harita kaydında yok')+'</div><div class="lead-signals">'+(b.instagram?'<span>Instagram kayıtlı</span>':'<span>Instagram hesabı ayrıca bulunacak</span>')+(b.phone?'<span>Telefon kayıtlı</span>':'')+(b.address?'<span>Adres bilgisi var</span>':'')+'</div><div class="prospect-actions"><button class="action-button copy-business-name" data-copy-name="'+i+'">'+(copied?'✓ İşletme adı kopyalandı':'İşletme adını kopyala')+'</button>'+(b.phone?'<a class="action-link" href="tel:'+esc(b.phone.replace(/[^+0-9]/g,''))+'">Ara: '+esc(b.phone)+'</a>':'')+'<button class="action-button" data-toggle="'+i+'">Mesajı hazırla ↓</button></div><div class="message-box" id="msg-'+i+'" hidden><textarea rows="7" readonly>'+esc(msg)+'</textarea><button class="action-button" data-copy="'+i+'">Mesajı kopyala</button></div></article>';
 }
 function render(){
  const q=norm($('#filterResults').value);
@@ -150,6 +149,18 @@ document.addEventListener('click',async e=>{
 
 $('#filterResults').addEventListener('input',render);
 document.addEventListener('click',async e=>{
+ const nameCopy=e.target.closest('[data-copy-name]');
+ if(nameCopy){
+  const i=Number(nameCopy.dataset.copyName),b=prospects[i];
+  try{await navigator.clipboard.writeText(b.name)}catch{
+   const ta=document.createElement('textarea');ta.value=b.name;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  copiedProspects.add(i);
+  const cardEl=document.querySelector('[data-card="'+i+'"]');
+  if(cardEl)cardEl.classList.add('prospect-copied');
+  nameCopy.textContent='✓ İşletme adı kopyalandı';
+  return;
+ }
  const toggle=e.target.closest('[data-toggle]');
  if(toggle){const box=$('#msg-'+toggle.dataset.toggle);box.hidden=!box.hidden;toggle.textContent=box.hidden?'Mesajı hazırla ↓':'Mesajı gizle ↑';return}
  const copy=e.target.closest('[data-copy]');
