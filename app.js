@@ -113,7 +113,7 @@ async function runSearch(){
   for(const x of (data.elements||[])){
    const b=mapElement(x,area.countrywide?'Türkiye':city,sector);
    const k=norm(b.name)+'|'+norm(b.city);
-   if(!b.name||b.website||seen.has(k)||/\\b(aras|yurtiçi|yurtici|mng|dhl|ups|fedex|sürat kargo|surat kargo|ptt kargo)\\b/i.test(b.name))continue;
+   if(!b.name||b.website||seen.has(k)||['aras','yurtiçi','yurtici','mng','dhl','ups','fedex','sürat kargo','surat kargo','ptt kargo'].some(v=>norm(b.name).includes(v)))continue;
    seen.add(k);b.osm='https://www.openstreetmap.org/'+x.type+'/'+x.id;all.push(b);
   }
   all.sort((a,b)=>(Number(Boolean(b.instagram))*3+Number(Boolean(b.phone))*2+Number(Boolean(b.address)))-(Number(Boolean(a.instagram))*3+Number(Boolean(a.phone))*2+Number(Boolean(a.address))));
