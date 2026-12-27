@@ -49,7 +49,13 @@ function normalizeInstagram(raw){
  return '';
 }
 function makeMessage(b){
- return 'Merhaba '+b.name+' yetkilisi! 👋\n\n'+b.city+' bölgesinde '+b.sector.toLocaleLowerCase('tr')+' alanında hizmet verdiğinizi gördüm. İşletmenizin internette daha profesyonel görünmesi, Google üzerinden daha kolay bulunması ve müşterilerinizin hizmetlerinize hızlıca ulaşabilmesi için modern, mobil uyumlu bir web sitesi hazırlıyoruz.\n\nDilerseniz işletmenize özel bir örnek tasarım hazırlayıp ücretsiz olarak gösterebilirim. Böylece nasıl görüneceğini önceden inceleyebilirsiniz.\n\nİyi çalışmalar dilerim.\nWEB CİZİM\nInstagram: @webcizim.ai';
+ const sector=String(b.sector||'işletmeniz').toLocaleLowerCase('tr');
+ return 'Merhaba '+b.name+',\n\n'+
+ 'Biz WEB CİZİM olarak '+sector+' işletmelerine özel, modern ve mobil uyumlu web siteleri tasarlıyoruz.\n\n'+
+ 'İşletmenizin hizmetlerini ve öne çıkan özelliklerini profesyonel şekilde tanıtabileceğiniz, müşterilerinizin size WhatsApp üzerinden kolayca ulaşabileceği bir web sitesiyle internet üzerindeki görünürlüğünüzü güçlendirmenize yardımcı olabiliriz.\n\n'+
+ 'Size özel bir demo tasarım hazırlayalım. İşletmenizin adına ve faaliyet alanına uygun bu örneği ücretsiz inceleyebilir, web sitenizin nasıl görünebileceğini önceden görebilirsiniz.\n\n'+
+ 'Demo tasarımı sizin için hazırlamamızı ister misiniz?\n\n'+
+ 'İyi çalışmalar dileriz.\nWEB CİZİM';
 }
 async function fetchJson(url,opts={},timeout=25000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
