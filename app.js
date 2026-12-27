@@ -65,7 +65,7 @@ async function getArea(city){
 async function overpass(query){
  let last;
  for(const endpoint of endpoints){
-  try{return await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:query},35000)}
+  try{return await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:query},90000)}
   catch(e){last=e}
  }
  throw Error('İşletme veri servisleri şu an yanıt vermiyor. Birkaç dakika sonra tekrar dene. '+(last?.name==='AbortError'?'Arama zaman aşımına uğradı.':''));
