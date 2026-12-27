@@ -3,3 +3,7 @@
 .lead-signals{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.lead-signals span{font-size:9px;color:#a8c5db;background:#1b3047;border:1px solid #314c66;border-radius:20px;padding:4px 7px}
 
 .prospect-card.prospect-copied{background:#0a1422;border-color:#52677c;opacity:.62;filter:saturate(.65)}.prospect-card.prospect-copied h3{text-decoration:line-through;text-decoration-color:#7c9aaf}.copy-business-name{background:#173d3a!important;border-color:#3a8b78!important;color:#a6f3d8!important}.prospect-card.prospect-copied .copy-business-name{background:#263b3b!important;color:#b5e7d8!important}
+
+/* Verified Instagram prospect workflow */
+.verification{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.verification label{display:flex;gap:11px;align-items:flex-start;padding:14px;border:1px solid #344762;background:#0e1a2c;border-radius:10px;cursor:pointer}.verification input{accent-color:#12c7f5;width:17px;height:17px;margin:2px 0 0;flex:none}.verification b,.verification small{display:block}.verification b{font-size:12px;color:#e8f3ff}.verification small{font-size:10px;color:#91a2ba;margin-top:5px;line-height:1.5}
+@media(max-width:760px){.verification{grid-template-columns:1fr}}
